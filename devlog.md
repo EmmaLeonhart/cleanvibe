@@ -2885,3 +2885,4 @@ run `/compact` (a user command, no tool), so `handoff.md` carries the state.
   updated to look for moved text in the skill; 352 pass. Unreleased (next:
   v2.0.17, which waits on Emma's yes).
 - 2026-11-28 15:33: **v2.0.17** (Emma: "Yes, release the new version"). Ships the refusal log, the rule that a refused command is not a finished step, and the RULES.md shrink with the new `session-procedures` skill. 352 tests pass; doctor clean after refreshing this repo's own copies.
+- 2026-11-28 16:19: `presence.py` shipped script (unreleased, 2.0.18): home/away since when from a configured `location_log`, and in the chat or not (30 minutes). Written by `new` and `refresh`, in doctor's core files; `tests/test_presence.py`. 357 tests pass. Design: cleanvibe-commercial `docs/presence-first-design.md`.

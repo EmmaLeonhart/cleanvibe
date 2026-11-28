@@ -25,6 +25,17 @@ self-exempting for replication-style bounded work.
 
 ---
 
+## Unreleased (next: v2.0.18) — `presence.py`: is the user home, and in the chat?
+
+New shipped script `.claude/scripts/presence.py` (Emma, 2026-11-28: "It's
+about managing the resources of my presence or absence"). One line: home or
+away since when (from a `location_log` named in `.cleanvibe.json`, lines of
+`<ISO time> home-enter|home-exit`), and whether the user is in the chat (an
+own message in the last 30 minutes, cron prompts and relayed messages not
+counted). The rule, loop-prompt step and task tags that use it come next.
+
+---
+
 ## v2.0.17 (2026-11-28) — RULES.md cut to the everyday rules; new `session-procedures` skill
 
 **RULES.md shrunk from 19,826 to about 7,400 bytes.** Emma, 2026-11-27: she hits

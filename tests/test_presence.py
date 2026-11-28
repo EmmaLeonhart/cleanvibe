@@ -1,0 +1,89 @@
+"""The shipped presence check (.claude/scripts/presence.py, since 2.0.18)."""
+import importlib.util
+import json
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from cleanvibe import templates
+
+
+def load(root):
+    scripts = root / ".claude" / "scripts"
+    scripts.mkdir(parents=True, exist_ok=True)
+    path = scripts / "presence.py"
+    path.write_text(templates.PRESENCE_PY, encoding="utf-8")
+    spec = importlib.util.spec_from_file_location("presence_under_test", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def user(text, when, **extra):
+    entry = {"type": "user", "timestamp": when.isoformat().replace("+00:00", "Z"),
+             "message": {"role": "user", "content": text}}
+    entry.update(extra)
+    return json.dumps(entry)
+
+
+class PresenceTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "sessions").mkdir()
+        self.mod = load(self.root)
+        self.now = datetime(2026, 11, 28, 23, 0, tzinfo=timezone.utc)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write_session(self, *lines):
+        (self.root / "sessions" / "s.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def test_recent_own_message_is_in_chat(self):
+        self.write_session(user("Yes, release it", self.now - timedelta(minutes=10)))
+        p = self.mod.presence(self.root, self.now)
+        self.assertTrue(p["in_chat"])
+        self.assertEqual(p["minutes_since_message"], 10)
+        self.assertIn("only talk", self.mod.line(p))
+
+    def test_crons_relays_and_meta_do_not_count(self):
+        self.write_session(
+            user("Yes", self.now - timedelta(minutes=50)),
+            user("[cleanvibe cron] Commit and push", self.now - timedelta(minutes=2)),
+            user("Another Claude session sent a message:\n<cross-session-message>", self.now - timedelta(minutes=3)),
+            user("<task-notification>done</task-notification>", self.now - timedelta(minutes=4)),
+            user("Tool loaded.", self.now - timedelta(minutes=5)),
+            user("hidden", self.now - timedelta(minutes=1), isMeta=True),
+            json.dumps({"type": "user", "timestamp": self.now.isoformat(),
+                        "message": {"content": [{"type": "tool_result", "content": "x"}]}}),
+        )
+        p = self.mod.presence(self.root, self.now)
+        self.assertFalse(p["in_chat"])
+        self.assertEqual(p["minutes_since_message"], 50)
+
+    def test_no_messages(self):
+        p = self.mod.presence(self.root, self.now)
+        self.assertFalse(p["in_chat"])
+        self.assertIn("no message yet", self.mod.line(p))
+
+    def test_location_from_configured_log(self):
+        log = self.root / "where.log"
+        log.write_text("2026-11-28T01:44:00-07:00 home-exit\n2026-11-28T02:31:00-07:00 home-enter\n",
+                       encoding="utf-8")
+        (self.root / ".cleanvibe.json").write_text(json.dumps({"location_log": str(log)}), encoding="utf-8")
+        p = self.mod.presence(self.root, self.now)
+        self.assertEqual(p["location"], "home")
+        self.assertIsNotNone(p["location_since"])
+        self.assertTrue(self.mod.line(p).startswith("home since "))
+
+    def test_location_unknown_without_config(self):
+        (self.root / ".cleanvibe.json").write_text("{}", encoding="utf-8")
+        p = self.mod.presence(self.root, self.now)
+        self.assertEqual(p["location"], "unknown")
+        self.assertTrue(self.mod.line(p).startswith("location unknown"))
+
+
+if __name__ == "__main__":
+    unittest.main()

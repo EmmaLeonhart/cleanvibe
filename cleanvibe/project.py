@@ -193,6 +193,7 @@ def new_project(
     _write(scripts / "needs.py", templates.NEEDS_PY)
     _write(scripts / "cleanvibe_upgrade.py", templates.CLEANVIBE_UPGRADE_PY)
     _write(scripts / "permission_denials.py", templates.PERMISSION_DENIALS_PY)
+    _write(scripts / "presence.py", templates.PRESENCE_PY)
 
     if is_windows:
         _write(path / "!runClaude.bat", templates.v2_runclaude_bat(path, auto_named, session_name))
@@ -446,6 +447,7 @@ def refresh_project(path: Path, dry_run: bool = False) -> list:
     wanted[".claude/scripts/needs.py"] = templates.NEEDS_PY
     wanted[".claude/scripts/cleanvibe_upgrade.py"] = templates.CLEANVIBE_UPGRADE_PY
     wanted[".claude/scripts/permission_denials.py"] = templates.PERMISSION_DENIALS_PY
+    wanted[".claude/scripts/presence.py"] = templates.PRESENCE_PY
     if not opted_out:
         wanted[".claude/hooks/save_session_log.py"] = templates.CHAT_SAVE_SESSION_LOG_PY
 
