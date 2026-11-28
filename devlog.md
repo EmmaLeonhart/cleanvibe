@@ -2884,3 +2884,4 @@ run `/compact` (a user command, no tool), so `handoff.md` carries the state.
   treats the four retired headings as shipped (`_RETIRED_SHIPPED`). Tests
   updated to look for moved text in the skill; 352 pass. Unreleased (next:
   v2.0.17, which waits on Emma's yes).
+- 2026-11-28 15:33: **v2.0.17** (Emma: "Yes, release the new version"). Ships the refusal log, the rule that a refused command is not a finished step, and the RULES.md shrink with the new `session-procedures` skill. 352 tests pass; doctor clean after refreshing this repo's own copies.

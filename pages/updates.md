@@ -25,7 +25,7 @@ self-exempting for replication-style bounded work.
 
 ---
 
-## Unreleased (next: v2.0.17) — RULES.md cut to the everyday rules; new `session-procedures` skill
+## v2.0.17 (2026-11-28) — RULES.md cut to the everyday rules; new `session-procedures` skill
 
 **RULES.md shrunk from 19,826 to about 7,400 bytes.** Emma, 2026-11-27: she hits
 her usage limit early, and RULES.md is imported by every project's CLAUDE.md, so
