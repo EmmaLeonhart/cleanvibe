@@ -85,5 +85,16 @@ class PresenceTests(unittest.TestCase):
         self.assertTrue(self.mod.line(p).startswith("location unknown"))
 
 
+class PresenceIsWiredIn(unittest.TestCase):
+    def test_rules_and_loop_prompt_use_it(self):
+        from cleanvibe import skills
+        rules = templates.v2_rules_md()
+        self.assertIn("Their presence comes first", rules)
+        self.assertIn("python .claude/scripts/presence.py", rules)
+        loop = skills.SKILLS["autonomous-loop"]
+        self.assertIn("[cleanvibe cron] First run python .claude/scripts/presence.py", loop)
+        self.assertIn("do nothing else", loop)
+
+
 if __name__ == "__main__":
     unittest.main()

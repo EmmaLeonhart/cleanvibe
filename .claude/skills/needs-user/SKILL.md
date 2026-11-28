@@ -44,11 +44,15 @@ that unblocks the most reaches them first.
 ## How to record it
 
 ```
-python .claude/scripts/needs.py add --kind action --title "Renew the domain" \
+python .claude/scripts/needs.py add --kind action --needs body --title "Renew the domain" \
   --do "Log in to the registrar and renew example.com for a year." \
   --blocks "The site going live." --where "any device with a browser"
 ```
 
+- **needs**: `body` if they have to be at the computer or somewhere physical
+  (a sign-in, a card, a screen only they can see, a call); `attention` if
+  they can answer from anywhere (a decision, a yes, their details). When
+  unsure, `attention`: never guess their details, accounts or judgement.
 - **title**: a few words, in their terms, not the project's internals.
 - **do**: exactly what to do, in one or two sentences, with the command, URL
   or name they need. For a decision: the question and what happens by

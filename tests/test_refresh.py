@@ -89,15 +89,22 @@ class TestRefresh(unittest.TestCase):
         self.assertEqual(script.read_text(encoding="utf-8"), templates.NEEDS_PY)
         r = subprocess.run([sys.executable, str(script), "add", "--kind", "action",
                             "--title", "Sign it", "--do", "Sign the form.", "--blocks", "b",
-                            "--where", "in person"], capture_output=True, text=True)
+                            "--where", "in person", "--needs", "body"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         text = (proj / "NEEDS-USER.md").read_text(encoding="utf-8")
         self.assertTrue(text.startswith("# Needs you\n"))
         self.assertIn("## NE-1: Sign it", text)
+        self.assertIn("- **needs:** body", text)
+        # Since 2.0.18 every need says what it needs from the user: --needs is required.
+        r = subprocess.run([sys.executable, str(script), "add", "--kind", "action",
+                            "--title", "T", "--do", "D", "--blocks", "b", "--where", "w"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("--needs", r.stderr)
         # A report: odd behaviour the user should hear about (since 2.0.12).
         r = subprocess.run([sys.executable, str(script), "add", "--kind", "report",
                             "--title", "A sign-up hung for hours", "--do", "Check it.",
-                            "--blocks", "nothing", "--where", "any device"],
+                            "--blocks", "nothing", "--where", "any device", "--needs", "attention"],
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("- **kind:** report", (proj / "NEEDS-USER.md").read_text(encoding="utf-8"))

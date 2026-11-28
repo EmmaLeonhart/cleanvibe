@@ -32,7 +32,17 @@ about managing the resources of my presence or absence"). One line: home or
 away since when (from a `location_log` named in `.cleanvibe.json`, lines of
 `<ISO time> home-enter|home-exit`), and whether the user is in the chat (an
 own message in the last 30 minutes, cron prompts and relayed messages not
-counted). The rule, loop-prompt step and task tags that use it come next.
+counted).
+
+**New rule, "Their presence comes first"** (RULES.md): in the chat, only talk
+with the user (no write-ups, lookups their question doesn't need, commits or
+queue work); record what they said at the first tick after 30 quiet minutes.
+When home, put what needs them at the computer in front of them. **The loop
+prompt now starts with `presence.py`** and does nothing but say so in one line
+while the user is in the chat (refresh your cron prompt from
+`autonomous-loop`). **Needs records say what they need:** `needs.py add
+--needs body|attention` is required (body: at the computer or somewhere
+physical; attention: an answer from anywhere; unsure means attention).
 
 ---
 

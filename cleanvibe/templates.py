@@ -3499,6 +3499,16 @@ file: put this project's own rules in CLAUDE.md._
 cleanvibe projects **work from low information**: the user may say a lot, a
 little or nothing, and may not be here at all.
 
+**Their presence comes first** (Emma, 2026-11-28: cleanvibe is "about
+managing the resources of my presence or absence"). Run
+`python .claude/scripts/presence.py`. **In the chat** (they wrote in the last
+30 minutes): only talk with them; no lookups their question doesn't need, no
+write-ups, no commits, no queue work; record what they said at the first
+tick after 30 quiet minutes. **Home** (if the project has a `location_log`):
+put what needs them at the computer in front of them. Every need is tagged
+**body** or **attention**; when unsure, attention: never guess their
+details, accounts or judgement.
+
 - **The chat is the project, from the first message**, and anything the user
   says takes priority. Then the material in `data_lake/` (a spec or brief
   there is worth following). Then the folder's name and path. But
@@ -4590,7 +4600,7 @@ them (a PC manager). The file sits at the project root; its name comes from
 "needs_file" in .cleanvibe.json, default NEEDS-USER.md. Written by cleanvibe
 and replaced by `cleanvibe refresh`.
 
-    python .claude/scripts/needs.py add --title T --kind action --do D --blocks B --where W [--default X] [--file F]
+    python .claude/scripts/needs.py add --title T --kind action --needs body --do D --blocks B --where W [--default X] [--file F]
     python .claude/scripts/needs.py list [--status open|reported|hold|done|active] [--file F]
     python .claude/scripts/needs.py set-status NE-3 "reported" [--file F]
     python .claude/scripts/needs.py check [--file F]
@@ -4623,8 +4633,11 @@ def _needs_file_name() -> str:
 DEFAULT_FILE = str(PROJECT_ROOT / _needs_file_name())
 HEADER = "# Needs you\n"
 REQUIRED = ["kind", "do", "blocks", "where", "raised", "status"]
-OPTIONAL = ["default", "notes"]
+OPTIONAL = ["needs", "default", "notes"]
 KINDS = {"action", "decision", "report"}
+# What it needs from the user: their body (at the computer, somewhere physical)
+# or their attention (a decision, a yes, their details). Unsure means attention.
+NEEDS = {"body", "attention"}
 
 HEADING_RE = re.compile(r"^## NE-(\d+): (.+?)\s*$")
 FIELD_RE = re.compile(r"^- \*\*([a-z]+):\*\* (.*?)\s*$")
@@ -4674,6 +4687,8 @@ def validate(rec: Record) -> None:
         raise RecordError(f"{rec.id}: bad status {rec.fields['status']!r}")
     if rec.fields["kind"] == "decision" and not rec.fields.get("default"):
         raise RecordError(f"{rec.id}: a decision needs a default")
+    if "needs" in rec.fields and rec.fields["needs"] not in NEEDS:
+        raise RecordError(f"{rec.id}: needs must be body or attention, not {rec.fields['needs']!r}")
 
 
 def parse(text: str) -> list[Record]:
@@ -4730,12 +4745,14 @@ def save(path: Path, records: list[Record]) -> None:
 
 
 def add(path: Path, *, title: str, kind: str, do: str, blocks: str, where: str,
-        default: str | None = None, notes: str | None = None,
+        needs: str | None = None, default: str | None = None, notes: str | None = None,
         today: dt.date | None = None) -> Record:
     records = load(path)
     number = max((r.number for r in records), default=0) + 1
     fields = {"kind": kind, "do": do, "blocks": blocks, "where": where,
               "raised": (today or dt.date.today()).isoformat(), "status": "open"}
+    if needs:
+        fields["needs"] = needs
     if default:
         fields["default"] = default
     if notes:
@@ -4783,6 +4800,9 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--do", required=True)
     a.add_argument("--blocks", required=True)
     a.add_argument("--where", required=True)
+    a.add_argument("--needs", required=True, choices=sorted(NEEDS),
+                   help="body: they must be at the computer or somewhere physical; "
+                        "attention: a decision or answer from anywhere (unsure: attention)")
     a.add_argument("--default")
     a.add_argument("--notes")
 
@@ -4800,7 +4820,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.cmd == "add":
             rec = add(path, title=args.title, kind=args.kind, do=args.do,
-                      blocks=args.blocks, where=args.where,
+                      blocks=args.blocks, where=args.where, needs=args.needs,
                       default=args.default, notes=args.notes)
             print(f"added {rec.id}: {rec.title}")
         elif args.cmd == "list":

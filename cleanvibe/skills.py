@@ -56,7 +56,9 @@ overnight, while they are away), set up **one** local `CronCreate` job:
 
 - **Schedule:** `7,37 * * * *` (every half hour, off the busy :00/:30 marks),
   recurring.
-- **Prompt:** `[cleanvibe cron] Commit and push any and all changes. Then
+- **Prompt:** `[cleanvibe cron] First run python .claude/scripts/presence.py.
+  If it says the user is in the chat, say so in one line and do nothing else
+  this tick. Otherwise: Commit and push any and all changes. Then
   work the FIRST item in queue.md, on its own: do it, delete it from
   queue.md, and log it in devlog.md in the same commit. Then the next item is
   the new first item: work it the same way, one at a time, until the queue is
@@ -366,11 +368,15 @@ that unblocks the most reaches them first.
 ## How to record it
 
 ```
-python .claude/scripts/needs.py add --kind action --title "Renew the domain" \\
+python .claude/scripts/needs.py add --kind action --needs body --title "Renew the domain" \\
   --do "Log in to the registrar and renew example.com for a year." \\
   --blocks "The site going live." --where "any device with a browser"
 ```
 
+- **needs**: `body` if they have to be at the computer or somewhere physical
+  (a sign-in, a card, a screen only they can see, a call); `attention` if
+  they can answer from anywhere (a decision, a yes, their details). When
+  unsure, `attention`: never guess their details, accounts or judgement.
 - **title**: a few words, in their terms, not the project's internals.
 - **do**: exactly what to do, in one or two sentences, with the command, URL
   or name they need. For a decision: the question and what happens by
