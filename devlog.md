@@ -2889,7 +2889,7 @@ run `/compact` (a user command, no tool), so `handoff.md` carries the state.
 - 2026-11-28 16:54: presence-first, part 2 (unreleased, 2.0.18): RULES.md rule "Their presence comes first"; the loop prompt runs presence.py first and only says one line while the user is in the chat; `needs.py add --needs body|attention` (required; `needs-user` explains it). 358 tests pass; doctor clean.
 - 2026-11-28 20:17: **v2.0.18** (Emma: "Yes, I agree to the new release"). Presence first: `presence.py`, the RULES.md rule, the loop prompt checks presence first, needs tagged body/attention. 358 tests pass; doctor clean.
 
-## 2026-11-29 13:2x BCDT: the user's repeated terms name real things (unreleased)
+## 2026-11-29 13:1x BCDT: the user's repeated terms name real things (unreleased)
 
 Emma's yes (NE-20 in cleanvibe-commercial, "Yes that's a yes"), from the
 inochi-no-michikyo "bring the moon stuff into the pipeline" incident, where
