@@ -2898,3 +2898,13 @@ the work went into a side script and was logged done. RULES.md gets the rule
 what is overlooked); `queue-driven-workflow` checks it before deleting an
 item; `cleanvibe new` writes `docs/terms.md`. Test: `tests/test_term_meaning.py`
 (361 pass). The release waits on Emma's yes.
+
+## 2026-11-29 13:3x BCDT: presence.py counts a message typed under queued cron prompts (unreleased)
+
+On 2026-11-28 at 20:14 an Emma message arrived in the same turn as queued
+`[cleanvibe cron]` prompts; the merged entry is saved with `isMeta`, and
+presence.py skipped it, so it still said "last message 15:27". Now a meta
+entry that starts with a cron prompt is read line by line: the cron lines
+are dropped and what is left counts as hers. Two tests in
+`tests/test_presence.py` (363 pass). Goes out with the term rule; the
+release waits on her yes.

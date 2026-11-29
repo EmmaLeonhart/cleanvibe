@@ -63,6 +63,30 @@ class PresenceTests(unittest.TestCase):
         self.assertFalse(p["in_chat"])
         self.assertEqual(p["minutes_since_message"], 50)
 
+    def test_message_under_queued_cron_prompts_counts(self):
+        # 2026-11-28 20:14: the user's message arrived in the same turn as
+        # several queued cron prompts, and the merged entry was meta.
+        cron = "[cleanvibe cron] Commit and push any and all changes. Then work the FIRST item in queue.md."
+        self.write_session(
+            user("Yes", self.now - timedelta(minutes=50)),
+            user("\n".join([cron, cron, cron, "Here is a review on my limit hitting chat message. Execute on it."]),
+                 self.now - timedelta(minutes=4), isMeta=True),
+        )
+        p = self.mod.presence(self.root, self.now)
+        self.assertTrue(p["in_chat"])
+        self.assertEqual(p["minutes_since_message"], 4)
+
+    def test_queued_cron_prompts_alone_still_do_not_count(self):
+        cron = "[cleanvibe cron] Commit and push any and all changes."
+        self.write_session(
+            user("Yes", self.now - timedelta(minutes=50)),
+            user("\n".join([cron, "", cron]), self.now - timedelta(minutes=2), isMeta=True),
+            user("\n".join([cron, "<system-reminder>x</system-reminder>"]), self.now - timedelta(minutes=1)),
+        )
+        p = self.mod.presence(self.root, self.now)
+        self.assertFalse(p["in_chat"])
+        self.assertEqual(p["minutes_since_message"], 50)
+
     def test_no_messages(self):
         p = self.mod.presence(self.root, self.now)
         self.assertFalse(p["in_chat"])

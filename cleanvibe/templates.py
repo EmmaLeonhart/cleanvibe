@@ -5160,6 +5160,13 @@ def _blocks_text(content):
     return ""
 
 
+def _own_text(text):
+    """The user's own words in a message, with cleanvibe's prompts dropped."""
+    kept = [ln for ln in text.splitlines() if not ln.strip().startswith(_NOT_USER)]
+    own = "\n".join(kept).strip()
+    return "" if own.startswith("<") else own
+
+
 def _when(value):
     try:
         when = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
@@ -5181,10 +5188,16 @@ def last_message(root=ROOT):
                 entry = json.loads(line)
             except ValueError:
                 continue
-            if not isinstance(entry, dict) or entry.get("type") != "user" or entry.get("isMeta"):
+            if not isinstance(entry, dict) or entry.get("type") != "user":
                 continue
             text = _blocks_text((entry.get("message") or {}).get("content")).strip()
-            if not text or text.startswith("<") or text.startswith(_NOT_USER):
+            # A turn can carry queued cron prompts and the user's own message
+            # together (2026-11-28 20:14), and the whole entry is then marked
+            # isMeta. So meta entries count only when they start with a cron
+            # prompt, and only for what is left once those lines are dropped.
+            if entry.get("isMeta") and not text.startswith("[cleanvibe"):
+                continue
+            if not _own_text(text):
                 continue
             when = _when(entry.get("timestamp"))
             if when and (last is None or when > last):
