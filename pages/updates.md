@@ -25,7 +25,7 @@ self-exempting for replication-style bounded work.
 
 ---
 
-## Unreleased (next: v2.0.18) — `presence.py`: is the user home, and in the chat?
+## v2.0.18 (2026-11-28) — `presence.py`: is the user home, and in the chat?
 
 New shipped script `.claude/scripts/presence.py` (Emma, 2026-11-28: "It's
 about managing the resources of my presence or absence"). One line: home or
