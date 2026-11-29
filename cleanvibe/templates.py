@@ -3570,6 +3570,12 @@ details, accounts or judgement.
   when you plan the queue. Never just write "waiting" and stop.
 - **"Pin this" means it matters**: write it into `INTENT.md` at once, in
   their words, with the date.
+- **The user's repeated terms name real things** ("the pipeline", "the
+  entry point", "bring it into X"). Before acting, find what the term names
+  in this project's code or docs, write it in the queue item and in
+  `docs/terms.md`. Done means the work landed in that thing; a side script
+  or copy beside it is not done. If it names nothing you can find, that gap
+  is what is being overlooked: say so, don't pick a stand-in.
 - **Edit files with the file tools**, chain dependent shell steps with `&&`,
   and confirm an edit landed before logging it as done.
 
@@ -3607,6 +3613,18 @@ of the project, `README.md` is for people, `scratch/` is one-off work.
 # data and stays in CLAUDE.md's "## Skills" section.
 _V2_SKILLS_PROSE = "## How skills work\n" + SKILLS_POINTER.split("\n", 1)[1].split(
     "\n- **Last cleanvibe update check:**", 1)[0].strip("\n")
+
+
+TERMS_MD = """# Terms
+
+What the user's repeated terms name in this project (see RULES.md, "The
+user's repeated terms name real things"). Add a row the first time a term is
+resolved; the work for that term is done only when it lands in the thing
+named here.
+
+| Term | What it names here | Where |
+|---|---|---|
+"""
 
 
 def v2_readme_md(project_name: str) -> str:

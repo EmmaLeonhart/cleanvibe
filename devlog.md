@@ -2888,3 +2888,13 @@ run `/compact` (a user command, no tool), so `handoff.md` carries the state.
 - 2026-11-28 16:19: `presence.py` shipped script (unreleased, 2.0.18): home/away since when from a configured `location_log`, and in the chat or not (30 minutes). Written by `new` and `refresh`, in doctor's core files; `tests/test_presence.py`. 357 tests pass. Design: cleanvibe-commercial `docs/presence-first-design.md`.
 - 2026-11-28 16:54: presence-first, part 2 (unreleased, 2.0.18): RULES.md rule "Their presence comes first"; the loop prompt runs presence.py first and only says one line while the user is in the chat; `needs.py add --needs body|attention` (required; `needs-user` explains it). 358 tests pass; doctor clean.
 - 2026-11-28 20:17: **v2.0.18** (Emma: "Yes, I agree to the new release"). Presence first: `presence.py`, the RULES.md rule, the loop prompt checks presence first, needs tagged body/attention. 358 tests pass; doctor clean.
+
+## 2026-11-29 13:2x BCDT: the user's repeated terms name real things (unreleased)
+
+Emma's yes (NE-20 in cleanvibe-commercial, "Yes that's a yes"), from the
+inochi-no-michikyo "bring the moon stuff into the pipeline" incident, where
+the work went into a side script and was logged done. RULES.md gets the rule
+(find what the term names, done only when the work lands there, a gap is
+what is overlooked); `queue-driven-workflow` checks it before deleting an
+item; `cleanvibe new` writes `docs/terms.md`. Test: `tests/test_term_meaning.py`
+(361 pass). The release waits on Emma's yes.
