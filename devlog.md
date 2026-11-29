@@ -2899,7 +2899,7 @@ what is overlooked); `queue-driven-workflow` checks it before deleting an
 item; `cleanvibe new` writes `docs/terms.md`. Test: `tests/test_term_meaning.py`
 (361 pass). The release waits on Emma's yes.
 
-## 2026-11-29 13:3x BCDT: presence.py counts a message typed under queued cron prompts (unreleased)
+## 2026-11-29 13:2x BCDT: presence.py counts a message typed under queued cron prompts (unreleased)
 
 On 2026-11-28 at 20:14 an Emma message arrived in the same turn as queued
 `[cleanvibe cron]` prompts; the merged entry is saved with `isMeta`, and
