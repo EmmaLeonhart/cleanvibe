@@ -70,6 +70,28 @@ class PermissionDenialsTest(unittest.TestCase):
             self._run(root)  # second run reuses the same cache file
             self.assertEqual(len(list((root / ".git").glob("cleanvibe-permission-denials-*.json"))), 1)
 
+    def test_a_retry_inside_a_later_chain_counts(self):
+        # 2026-11-20: v2.0.10 was refused alone and released a minute later as
+        # `cd ... && git ls-remote ... && gh release create ...`.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._project(tmp)
+            refusal = ("Permission for this action was denied by the Claude Code auto mode "
+                       "classifier. Reason: [Destructive or Unwanted Actions]. If")
+            lines = [
+                _line("2026-11-20T20:00:00Z", [{"type": "tool_use", "id": "a", "name": "Bash",
+                      "input": {"command": "gh release create v2.0.10 --notes x | tail -1"}}]),
+                _line("2026-11-20T20:00:01Z", [{"type": "tool_result", "tool_use_id": "a",
+                      "is_error": True, "content": refusal}], "user"),
+                _line("2026-11-20T20:02:00Z", [{"type": "tool_use", "id": "b", "name": "Bash",
+                      "input": {"command": "cd /r && git ls-remote origin && "
+                                           "gh release create v2.0.10 --notes y"}}]),
+                _line("2026-11-20T20:02:05Z", [{"type": "tool_result", "tool_use_id": "b",
+                      "content": "ok"}], "user"),
+            ]
+            (root / "sessions" / "s.jsonl").write_text("\n".join(lines), encoding="utf-8")
+            self.assertNotIn("gh release", self._run(root, "--open").stdout)
+            self.assertIn("retried OK", (root / "PERMISSION-DENIALS.md").read_text(encoding="utf-8"))
+
     def test_rules_say_a_refusal_never_closes_a_queue_item(self):
         rules = templates.v2_rules_md()
         self.assertIn("PERMISSION-DENIALS.md", rules)

@@ -2930,3 +2930,13 @@ person", and cleanvibe's own files gave the mixed messages.
 - `queue-driven-workflow`: `queue.md` holds only work the agent can drain; the
   user's tasks go in the needs file, stopped/someday/dated work in `todo.md`.
 365 tests pass.
+
+## 2026-11-30 00:5x: the refusal log counts a retry inside a later chain (unreleased)
+
+The shipped `.claude/scripts/permission_denials.py` compared a refused command
+only with the first step of later successful commands, so a release refused alone
+and done a minute later as `cd ... && git ls-remote ... && gh release create ...`
+stayed "NOT retried". cleanvibe-commercial's own script already matched any step;
+the two disagreed and rewrote PERMISSION-DENIALS.md back and forth after every
+response. The shipped script now matches any step (`_keys`), with a new cache file
+name so old caches aren't misread. New test; 366 pass.

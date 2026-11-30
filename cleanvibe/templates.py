@@ -4478,6 +4478,7 @@ that changed are read again (the cache lives in .git/, never committed).
 """
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -4486,7 +4487,7 @@ OUT = ROOT / "PERMISSION-DENIALS.md"
 # Inside .git/ so it is never committed; a temp file when .git is not a folder.
 CACHE = ((ROOT / ".git") if (ROOT / ".git").is_dir() else Path(__import__("tempfile").gettempdir())
          ) / ("cleanvibe-permission-denials-"
-              + __import__("hashlib").md5(str(ROOT).encode()).hexdigest()[:10] + ".json")
+              + __import__("hashlib").md5(str(ROOT).encode()).hexdigest()[:10] + "-v2.json")
 MARKERS = {
     "classifier": "Permission for this action was denied by the Claude Code auto mode classifier",
     "declined": "doesn't want to proceed with this tool use",
@@ -4512,11 +4513,24 @@ def _summary(inp):
     return value[:200] + ("..." if len(value) > 200 else "")
 
 
+_SEP = re.compile(r"&&|\|\||;|\|")
+
+
+def _keys(summary):
+    """The first four words of each step of a chain (`a && b; c | d`),
+    leaving out `cd ...` steps."""
+    out = []
+    for part in _SEP.split(summary):
+        words = part.split()
+        if words and words[0] != "cd":
+            out.append(" ".join(words[:4]))
+    return out
+
+
 def _key(summary):
-    s = summary
-    if s.startswith("cd ") and "&&" in s:
-        s = s.split("&&", 1)[1]
-    return " ".join(s.split()[:4])
+    """The first four words of the first step that is not a `cd`."""
+    keys = _keys(summary)
+    return keys[0] if keys else " ".join(summary.split()[:4])
 
 
 def _reason(kind, text):
@@ -4555,7 +4569,7 @@ def scan_file(path):
                 if kind:
                     denials.append([when, path.stem, name, _summary(inp), kind, _reason(kind, text)])
                 elif not block.get("is_error"):
-                    ok.append([when, name, _key(_summary(inp))])
+                    ok.append([when, name, _keys(_summary(inp))])
     return denials, ok
 
 
@@ -4584,7 +4598,9 @@ def collect(root=ROOT, cache_path=CACHE):
     out = []
     for when, session, tool, what, kind, reason in denials:
         key = _key(what)
-        later = sorted(t for t, n, k in ok if n == tool and k == key and t > when)
+        # Any step of a later chain counts: a release refused alone is often done
+        # a minute later as `cd ... && git ... && gh release create ...`.
+        later = sorted(t for t, n, k in ok if n == tool and key in k and t > when)
         out.append({"when": when, "session": session, "tool": tool, "what": what,
                     "kind": kind, "reason": reason, "retried": later[0] if later else ""})
     return sorted(out, key=lambda d: d["when"], reverse=True)
