@@ -2940,3 +2940,4 @@ stayed "NOT retried". cleanvibe-commercial's own script already matched any step
 the two disagreed and rewrote PERMISSION-DENIALS.md back and forth after every
 response. The shipped script now matches any step (`_keys`), with a new cache file
 name so old caches aren't misread. New test; 366 pass.
+- 2026-11-30 01:38: **v2.0.19** (Emma: "Yes, I am giving you a yes on this."). Engagement states, no blocked queue items and the hour rule, a newer word replaces the older rule, repeated terms name real things, presence.py and refusal-log fixes. 366 tests pass; doctor clean.

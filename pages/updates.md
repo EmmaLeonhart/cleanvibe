@@ -25,6 +25,31 @@ self-exempting for replication-style bounded work.
 
 ---
 
+## v2.0.19 (2026-11-30) — engagement states, no blocked queue items, terms name real things
+
+From Emma's 2026-11-29 notes: "the worst failure mode ... is when an agent is too
+insistent on doing the work and not insistent enough on getting information from
+the person."
+
+- **RULES.md, "Their presence comes first":** attention has two sides, **engaged**
+  (in the chat with this agent) and **able to authenticate** (home, at the
+  machine). In flow: listen, no permission prompts. Engaged but not in flow: the
+  time to ask. **"Move on" means the next item for discussion.**
+- **RULES.md:** "Keep going without asking, but get what only they know" (make
+  judgement calls; press for information only the user has). New: **a newer word
+  replaces the older rule**, never sits beside it. New: **the user's repeated
+  terms name real things** (find what they name; `docs/terms.md`).
+- **`autonomous-loop`:** there is no such thing as a blocked queue item. The **hour
+  rule**: ask for up to an hour (here if engaged, else through the coordinating
+  session), then the item stays first, start any end-of-session job unwatched,
+  and stop gracefully.
+- **`needs-user`:** a need no longer lets you skip the item.
+- **`queue-driven-workflow`:** `queue.md` holds only work the agent can drain;
+  the user's tasks go in the needs file, stopped, someday and dated work in
+  `todo.md`. The done-check names the term's real thing.
+- **Scripts:** `presence.py` counts a message typed in the same turn as queued
+  cron prompts; `permission_denials.py` counts a retry inside a later chain.
+
 ## v2.0.18 (2026-11-28) — `presence.py`: is the user home, and in the chat?
 
 New shipped script `.claude/scripts/presence.py` (Emma, 2026-11-28: "It's
