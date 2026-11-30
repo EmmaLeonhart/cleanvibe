@@ -2931,7 +2931,7 @@ person", and cleanvibe's own files gave the mixed messages.
   user's tasks go in the needs file, stopped/someday/dated work in `todo.md`.
 365 tests pass.
 
-## 2026-11-30 00:5x: the refusal log counts a retry inside a later chain (unreleased)
+## 2026-11-30 00:43: the refusal log counts a retry inside a later chain (unreleased)
 
 The shipped `.claude/scripts/permission_denials.py` compared a refused command
 only with the first step of later successful commands, so a release refused alone
