@@ -65,7 +65,22 @@ class TestProjectFiles(unittest.TestCase):
 
     def test_keep_going_rule(self):
         md = (self.make("p") / ".claude" / "cleanvibe" / "RULES.md").read_text(encoding="utf-8")
-        self.assertIn("**Keep going without asking.**", md)
+        self.assertIn("**Keep going without asking, but get what only they know.**", md)
+
+    def test_engagement_rules(self):
+        # Emma, 2026-11-29: attention states, "move on", newer word replaces older rule.
+        md = (self.make("p") / ".claude" / "cleanvibe" / "RULES.md").read_text(encoding="utf-8")
+        for needle in ("**engaged**", "**able to authenticate**",
+                       '**"Move on" means the next item for discussion**',
+                       "**A newer word replaces the older rule.**"):
+            self.assertIn(needle, md)
+
+    def test_no_blocked_queue_items(self):
+        from cleanvibe import skills
+        self.assertIn("There is no such thing as a blocked queue item", skills.SKILLS["autonomous-loop"])
+        self.assertIn("hour rule", skills.SKILLS["needs-user"])
+        self.assertNotIn("Leave the blocked item in", skills.SKILLS["needs-user"])
+        self.assertIn("holds only work this agent can drain", skills.SKILLS["queue-driven-workflow"])
 
 
 class TestCli(unittest.TestCase):

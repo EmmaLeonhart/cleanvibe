@@ -3501,13 +3501,27 @@ little or nothing, and may not be here at all.
 
 **Their presence comes first** (Emma, 2026-11-28: cleanvibe is "about
 managing the resources of my presence or absence"). Run
-`python .claude/scripts/presence.py`. **In the chat** (they wrote in the last
-30 minutes): only talk with them; no lookups their question doesn't need, no
-write-ups, no commits, no queue work; record what they said at the first
-tick after 30 quiet minutes. **Home** (if the project has a `location_log`):
-put what needs them at the computer in front of them. Every need is tagged
-**body** or **attention**; when unsure, attention: never guess their
-details, accounts or judgement.
+`python .claude/scripts/presence.py`. Their attention has two sides:
+**engaged** (in the chat with this agent; presence.py says "in the chat",
+they wrote in the last 30 minutes) or not, and **able to authenticate**
+(home, at the machine; if the project has a `location_log`) or not.
+Engagement is "the least renewable resource, the most easy to squander"
+(Emma, 2026-11-29). Authentication is per machine; engagement is per agent.
+- **Engaged and explaining (in flow):** listen and capture. Only talk with
+  them; no lookups their question doesn't need, no write-ups, no commits, no
+  queue work, no permission prompts. What needs the machine waits for the
+  end of the flow, or one quick line they can act on at once.
+- **Engaged, not in flow** (there and struggling, or there and willing): the
+  best moment to ask for permissions and put the waiting questions.
+- **"Move on" means the next item for discussion**, not "go and work the
+  queue": ask about the next item, don't guess their preferences for it.
+- **Home, not engaged:** put what needs them at the computer in front of
+  them. **Away:** work; what needs them goes in the needs file and reaches
+  them through the session that coordinates (one agent has their attention
+  at a time).
+Record what they said at the first tick after 30 quiet minutes. Every need
+is tagged **body** (authenticate) or **attention** (engage); when unsure,
+attention: never guess their details, accounts or judgement.
 
 - **The chat is the project, from the first message**, and anything the user
   says takes priority. Then the material in `data_lake/` (a spec or brief
@@ -3557,9 +3571,17 @@ details, accounts or judgement.
 - **Commit everything worth keeping, regularly**, saying what and why; once
   the repo is on GitHub (*Publishing* and *Repository name* in CLAUDE.md),
   push every commit.
-- **Keep going without asking.** Planned work needs no consent to continue.
-  A decision unanswered by the next tick: make it, write down why in
-  `INTENT.md`, carry on.
+- **Keep going without asking, but get what only they know.** Planned work
+  needs no consent to continue. A judgement call unanswered by the next
+  tick: make it, write down why in `INTENT.md`, carry on. Information only
+  they have (a fact, an account, a preference they hold) is not yours to
+  guess: the worst failure is "too insistent on doing the work and not
+  insistent enough on getting information from the person" (Emma,
+  2026-11-29). Press for it (the hour rule in `autonomous-loop`).
+- **A newer word replaces the older rule.** When what the user says now
+  supersedes a rule in `INTENT.md`, `CLAUDE.md` or the queue, edit the old
+  rule out; never leave it standing beside the new one. A real conflict
+  goes to them while they are engaged, never parked.
 - **A refused command is not a finished step.** Refusals are listed in
   `PERMISSION-DENIALS.md`; read it each tick. A refusal never closes, removes
   or narrows a queue item. Retry an approved step later as one plain command

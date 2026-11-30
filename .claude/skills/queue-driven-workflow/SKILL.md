@@ -13,6 +13,7 @@ and `devlog.md` if they don't exist yet, and work this way from then on.
 - **Commit early and often.** Every meaningful change gets a commit with a clear message explaining *why*, not just what.
 - **Plan into `queue.md` first, then execute.** When entering planning mode (or doing any non-trivial multi-step work), the FIRST action is to write the plan into `queue.md` as concrete items. Only then begin executing. This means an interrupted session can resume from the queue — the plan does not live only in chat context.
 - **Finishing an item = delete from `queue.md` + append to `devlog.md`, then commit and push.** When a queue item is done, **delete the item from `queue.md`** and **append a dated entry to `devlog.md`** recording what was completed, in the *same commit as the work*, then push (if the repo has a remote). Never mark an item done in place (no `[x]`, no "✓", no "DONE"). `queue.md` only ever holds not-yet-done work; `devlog.md` is where "done" lives.
+- **Before deleting an item that uses one of the user's own terms** ("the pipeline", "bring it into X"), check that the change touches what `docs/terms.md` (or the item) says that term names. If it went into a side script or a copy instead, the item is not done: leave it in `queue.md`, tagged NEEDS-INVESTIGATION.
 - **Mirror `queue.md` into the task tool.** TaskCreate items as you add them to queue.md; mark `in_progress` when starting; `completed` when done. The two views must not drift.
 - **Keep CLAUDE.md up to date.** As the project takes shape, record architectural decisions, conventions, and anything needed to work effectively in this repo.
 - **Update README.md regularly.** It should always reflect the current state of the project for human readers.
@@ -23,6 +24,7 @@ and `devlog.md` if they don't exist yet, and work this way from then on.
 - **`devlog.md`** — where **"done" lives**. Every finished queue item is deleted from `queue.md` and appended as a dated entry here, in the same commit as the work. Releases (tag + one-line note) and notable milestones also go here.
 - **Flow:** `todo.md` (abstract horizons) → `queue.md` (concrete steps) → task tool (in-flight work) → `devlog.md` + `git log` (history). Items only ever flow forward.
 - **A long queue is healthy.** It is never a reason to rush, cut corners, or close items early: each item gets the same care whether there are three or eighty, and the queue drains over as many ticks as it takes.
+- **`queue.md` holds only work this agent can drain.** What only the user can do goes in the needs file (`needs-user`); work they have stopped, and someday work, goes in `todo.md`; work that can't start before a date waits in a one-shot cron or `todo.md`, not at the top of the queue. "Move it all into the queue" never brings stopped work back in. A queue the user can read at a glance, and that drains, is the point (Emma, 2026-11-29: inochi's queue held ~364 items of a review she had stopped, and her current requests sat at the bottom).
 - **When to stop and hand back:** `queue.md` is empty, what is left in `todo.md` is still too abstract to break down, and tests pass (and CI, if the project runs it).
 
 ## Testing

@@ -65,9 +65,13 @@ python .claude/scripts/needs.py add --kind action --needs body --title "Renew th
 
 ## Then keep working
 
-- **A record holds up only what depends on it.** Leave the blocked item in
-  the queue with its `NE-<n>` and go on with everything else. A long queue is
-  healthy; a blocker is not a reason to rush or to stop.
+- **A record does not let you skip the item.** Note its `NE-<n>` on the
+  queue item, which stays first. Press for the answer (ask while they are
+  engaged; otherwise through the session that coordinates) for up to an
+  hour, then follow the hour rule in `autonomous-loop`. A judgement call you
+  can make yourself is not a need: make it and record why.
+- **Their own tasks are not queue items.** What only they can do lives in
+  the needs file; `queue.md` holds the agent's work.
 - **You write the dependencies, never the user.** Treat queue items as
   independent; where one truly can't start before another, add
   `needs: <start of that item>` to it yourself.

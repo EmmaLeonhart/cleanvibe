@@ -89,6 +89,18 @@ That's the whole loop. Each time it fires:
    not read down the queue looking for an item you can do, and do not skip the
    first item or move it to the end to get past it: if it is stuck on a
    question, make the call yourself, do it, and record the decision.
+   **There is no such thing as a blocked queue item** (Emma, 2026-11-29).
+   If the first item needs information only the user has (a fact, an
+   account, a preference they hold, not a judgement call you can make), the
+   **hour rule** applies: record it with the `needs-user` skill, ask for it
+   in this chat if they are engaged, and otherwise through the session that
+   coordinates (a PC manager, if the project has one), and keep pressing,
+   for up to an hour. Still nothing after an hour: the item stays first,
+   start any long job the project runs at session end (unwatched), and
+   stop gracefully. The next session starts on the same item.
+   **Why:** told to skip what was blocked, inochi-no-michikyo found every
+   item blocked, drained nothing, never reached a graceful stop, and kept
+   running and annotating; her answers, meanwhile, were never asked for.
    **Why it keeps going (v2.0.6):** with "only that item", a tick did one item
    and sat idle for the rest of the half hour. On 2026-10-17 a queue of 81
    one-minute checks was going to take about 40 hours.
@@ -151,7 +163,8 @@ These are how the work is done, not reasons to stop the loop.
 - **Do not turn the cron off yourself.** Not because the queue is empty, not
   because a tick failed, not because something looks risky, and not at the
   end of a burst of work. Only the user stops it (directly, or through the
-  `emergency-stop` skill).
+  `emergency-stop` skill), with one exception: the hour rule above ends in a
+  graceful stop.
 - **A graceful stop ends this window only.** Asked to end gracefully: delete
   all crons; finish the current task to completion; if a long-running script
   or process you started is still going, keep ONE cron every 30 minutes that
@@ -213,6 +226,7 @@ and `devlog.md` if they don't exist yet, and work this way from then on.
 - **`devlog.md`** — where **"done" lives**. Every finished queue item is deleted from `queue.md` and appended as a dated entry here, in the same commit as the work. Releases (tag + one-line note) and notable milestones also go here.
 - **Flow:** `todo.md` (abstract horizons) → `queue.md` (concrete steps) → task tool (in-flight work) → `devlog.md` + `git log` (history). Items only ever flow forward.
 - **A long queue is healthy.** It is never a reason to rush, cut corners, or close items early: each item gets the same care whether there are three or eighty, and the queue drains over as many ticks as it takes.
+- **`queue.md` holds only work this agent can drain.** What only the user can do goes in the needs file (`needs-user`); work they have stopped, and someday work, goes in `todo.md`; work that can't start before a date waits in a one-shot cron or `todo.md`, not at the top of the queue. "Move it all into the queue" never brings stopped work back in. A queue the user can read at a glance, and that drains, is the point (Emma, 2026-11-29: inochi's queue held ~364 items of a review she had stopped, and her current requests sat at the bottom).
 - **When to stop and hand back:** `queue.md` is empty, what is left in `todo.md` is still too abstract to break down, and tests pass (and CI, if the project runs it).
 
 ## Testing
@@ -390,9 +404,13 @@ python .claude/scripts/needs.py add --kind action --needs body --title "Renew th
 
 ## Then keep working
 
-- **A record holds up only what depends on it.** Leave the blocked item in
-  the queue with its `NE-<n>` and go on with everything else. A long queue is
-  healthy; a blocker is not a reason to rush or to stop.
+- **A record does not let you skip the item.** Note its `NE-<n>` on the
+  queue item, which stays first. Press for the answer (ask while they are
+  engaged; otherwise through the session that coordinates) for up to an
+  hour, then follow the hour rule in `autonomous-loop`. A judgement call you
+  can make yourself is not a need: make it and record why.
+- **Their own tasks are not queue items.** What only they can do lives in
+  the needs file; `queue.md` holds the agent's work.
 - **You write the dependencies, never the user.** Treat queue items as
   independent; where one truly can't start before another, add
   `needs: <start of that item>` to it yourself.

@@ -2908,3 +2908,25 @@ entry that starts with a cron prompt is read line by line: the cron lines
 are dropped and what is left counts as hers. Two tests in
 `tests/test_presence.py` (363 pass). Goes out with the term rule; the
 release waits on her yes.
+
+## 2026-11-30 00:19: engagement states, no blocked queue items (unreleased)
+
+From Emma's 2026-11-29 notes on inochi-no-michikyo (cleanvibe-commercial
+`docs/agent-engagement-analysis.md`). Her diagnosis: "an agent is too insistent
+on doing the work and not insistent enough on getting information from the
+person", and cleanvibe's own files gave the mixed messages.
+- RULES: attention has two sides, **engaged** (per agent) and **able to
+  authenticate** (per machine). In flow: listen, no permission prompts. Engaged
+  but not in flow: the time to ask. "Move on" means the next item for discussion.
+- RULES: "Keep going without asking" now separates judgement calls (make them)
+  from information only the user has (press for it). New rule: a newer word
+  replaces the older rule, never sits beside it.
+- `autonomous-loop`: no such thing as a blocked queue item. The hour rule: ask
+  (here if engaged, else through the coordinating session) for up to an hour,
+  then the item stays first, start any end-of-session job unwatched, and stop
+  gracefully. This is the one exception to "only the user stops the cron".
+- `needs-user`: dropped "Leave the blocked item ... go on with everything else",
+  which contradicted the loop's "do not skip the first item".
+- `queue-driven-workflow`: `queue.md` holds only work the agent can drain; the
+  user's tasks go in the needs file, stopped/someday/dated work in `todo.md`.
+365 tests pass.
