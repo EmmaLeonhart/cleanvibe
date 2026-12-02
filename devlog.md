@@ -2942,7 +2942,7 @@ response. The shipped script now matches any step (`_keys`), with a new cache fi
 name so old caches aren't misread. New test; 366 pass.
 - 2026-11-30 01:38: **v2.0.19** (Emma: "Yes, I am giving you a yes on this."). Engagement states, no blocked queue items and the hour rule, a newer word replaces the older rule, repeated terms name real things, presence.py and refusal-log fixes. 366 tests pass; doctor clean.
 
-## 2026-12-02 (17:0x BCDT): two shipped rules from inochi-no-michikyo's refusals
+## 2026-12-02 (16:5x BCDT): two shipped rules from inochi-no-michikyo's refusals
 
 From four permission refusals in inochi-no-michikyo today (relayed via
 cleanvibe-commercial):
