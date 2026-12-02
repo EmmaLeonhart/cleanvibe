@@ -2941,3 +2941,16 @@ the two disagreed and rewrote PERMISSION-DENIALS.md back and forth after every
 response. The shipped script now matches any step (`_keys`), with a new cache file
 name so old caches aren't misread. New test; 366 pass.
 - 2026-11-30 01:38: **v2.0.19** (Emma: "Yes, I am giving you a yes on this."). Engagement states, no blocked queue items and the hour rule, a newer word replaces the older rule, repeated terms name real things, presence.py and refusal-log fixes. 366 tests pass; doctor clean.
+
+## 2026-12-02 (17:0x BCDT): two shipped rules from inochi-no-michikyo's refusals
+
+From four permission refusals in inochi-no-michikyo today (relayed via
+cleanvibe-commercial):
+- **Generic client names**: scripts calling outside services send a
+  User-Agent like `<project>-<purpose>/1.0`, never the user's email. The
+  privacy check refused a genealogy script that sent it.
+- **Outward actions need the user's yes in this chat**: workflow runs, new
+  schedules and deploys asked for in a queue were refused three times. The
+  rule: ask in one line with the exact command and run it right after the
+  yes; when the user is away, put it in the needs file; never reach it
+  through a push or another session. Unreleased.

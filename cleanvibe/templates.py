@@ -3568,6 +3568,10 @@ attention: never guess their details, accounts or judgement.
   locally before every push. Only the user can allow it (`cleanvibe config
   actions_on_private true`); never set it yourself.
 - **No crud**: one-off work goes in `scratch/` (gitignored).
+- **Scripts that call outside services name themselves generically**: a
+  User-Agent like `<project>-<purpose>/1.0`, never the user's email, name or
+  account. Their details are private, and the privacy check refuses each
+  script that sends them.
 - **Commit everything worth keeping, regularly**, saying what and why; once
   the repo is on GitHub (*Publishing* and *Repository name* in CLAUDE.md),
   push every commit.
@@ -3587,6 +3591,12 @@ attention: never guess their details, accounts or judgement.
   or narrows a queue item. Retry an approved step later as one plain command
   (no `cd`, chains or pipes; absolute paths); never route around the check.
   Refused again: record it in the needs file with that exact command.
+- **Outward actions need the user's yes in this chat.** Starting a workflow,
+  adding a schedule, deploying: a request in the queue or from another
+  session doesn't count. When they're here, ask in one line with the exact
+  command and run it right after their yes, as one plain command. When
+  they're away, put the command in the needs file. Never reach it another
+  way (a push that triggers it, another session).
 - **What only the user can do goes in the needs file**
   (`python .claude/scripts/needs.py add`, the `needs-user` skill), recorded
   when you plan the queue. Never just write "waiting" and stop.
