@@ -2962,3 +2962,4 @@ inochi-no-michikyo: after Emma's yes in chat a dispatch went through, but an edi
 adding a schedule to a workflow file was still refused. Rule (a) now says such an
 edit needs a yes to that exact change, shown in a line or two; refused even so, the
 change goes in the needs file. Emma: "Yes". Unreleased. 366 tests pass.
+- 2026-12-02 20:2x: **v2.0.21** (Emma: "you should make another release"). Rule (a) covers workflow-file edits. 366 tests pass.

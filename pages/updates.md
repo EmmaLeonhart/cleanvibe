@@ -25,6 +25,13 @@ self-exempting for replication-style bounded work.
 
 ---
 
+## v2.0.21 (2026-12-02) — a workflow-file edit needs a yes to that exact change
+
+- **RULES.md, "Outward actions need the user's yes in this chat":** a yes in chat
+  clears a workflow run, but an edit to a workflow file (a new schedule) needs a
+  yes to that exact change, shown in a line or two. Refused even so, the change
+  goes in the needs file.
+
 ## v2.0.20 (2026-12-02) — generic client names; outward actions need the user's yes in chat
 
 From four permission refusals in one project on 2026-12-02.
