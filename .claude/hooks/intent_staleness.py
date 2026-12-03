@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """cleanvibe UserPromptSubmit hook: say how stale INTENT.md is on loop ticks,
-and whether a newer cleanvibe release is out (since 2.0.12).
+and whether a newer cleanvibe release is out (since 2.0.12). In conversation
+mode (.claude/MODE says "conversation") it blocks loop ticks (since 2.0.22).
 
 Only for prompts that start with "[cleanvibe cron]"; anything else gets no
 output. What it prints is added to the agent's context. Always exits 0.
@@ -87,12 +88,49 @@ def private_ci_guard(root):
         )
 
 
+# Cron prompts that still run in conversation mode: the checks that decide
+# the mode itself (since 2.0.22).
+MODE_EXEMPT = (
+    "[cleanvibe cron] Thirty-minute intake",
+    "[cleanvibe cron] Mode check",
+    "[cleanvibe cron] Conversation check",
+)
+
+
+def project_mode(root):
+    """First line of .claude/MODE: "conversation" or "work"; "" if absent."""
+    try:
+        with open(os.path.join(root, ".claude", "MODE"), encoding="utf-8") as f:
+            return f.readline().strip().lower()
+    except OSError:
+        return ""
+
+
+def conversation_block(root, prompt):
+    """In conversation mode the work loop must not run at all (Emma,
+    2026-12-02): block every "[cleanvibe cron]" prompt except the mode
+    checks. The cron stays registered; its ticks just never reach the model."""
+    prompt = prompt.lstrip()
+    if not prompt.startswith("[cleanvibe cron]"):
+        return False
+    if prompt.startswith(MODE_EXEMPT):
+        return False
+    return project_mode(root) == "conversation"
+
+
 def main():
     try:
         data = json.load(sys.stdin)
     except Exception:
         return
     root = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or os.getcwd()
+    if conversation_block(root, str(data.get("prompt", ""))):
+        print(json.dumps({
+            "decision": "block",
+            "reason": "cleanvibe: conversation mode, loop tick skipped.",
+            "suppressOutput": True,
+        }))
+        return
     try:
         private_ci_guard(root)
     except Exception:
