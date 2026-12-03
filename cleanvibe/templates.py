@@ -3299,7 +3299,9 @@ def v2_resume_prompt(path) -> str:
         f"Thirty-minute intake (session-procedures skill) has not run yet, schedule it again. "
         f"If it has run but work mode has not started, the project is still in "
         f"chat mode: stay conversational and schedule a Mode check for an hour "
-        f"from now. If work mode has started, start the work loop now with the "
+        f"from now. If .claude/MODE says conversation, stay conversational and "
+        f"schedule the Conversation check (session-procedures skill) two hours "
+        f"out. If work mode has started, start the work loop now with the "
         f"autonomous-loop skill, before anything else: crons end with the session "
         f"that made them, so a relaunch has none. "
         f"If the weekly cleanvibe update check in CLAUDE.md is due, run "
@@ -3624,6 +3626,12 @@ their last message (the Mode check decides;
 every new message restarts the hour). The start-up steps, the
 Thirty-minute intake and the Mode check are in the `session-procedures` skill:
 follow it when one of them comes up.
+
+**`.claude/MODE` says which mode it is** (`conversation` or `work`). A
+project can go back to conversation mode at the user's word; it is not "on
+hold". In conversation mode the hook blocks the work loop's ticks, and a
+Conversation check every two hours decides whether it is still a
+conversation. Switching, and the check, are in `session-procedures`.
 
 ## The data lake
 Material goes into `data_lake/` and is committed. Material that lands

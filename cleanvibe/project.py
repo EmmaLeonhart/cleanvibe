@@ -151,6 +151,7 @@ def new_project(
             ".claude/settings.json (session-log + INTENT staleness hooks)",
             ".claude/hooks/save_session_log.py",
             ".claude/hooks/intent_staleness.py",
+            ".claude/MODE (conversation)",
             ".claude/scripts/data_lake_intake.py",
             ".claude/scripts/needs.py",
             ".claude/scripts/cleanvibe_upgrade.py",
@@ -185,6 +186,7 @@ def new_project(
     skills.write_skills(path)
 
     _write(path / ".claude" / "settings.json", templates.v2_settings_json())
+    _write(path / ".claude" / "MODE", "conversation\n")
     hooks = path / ".claude" / "hooks"
     hooks.mkdir(parents=True, exist_ok=True)
     _write(hooks / "save_session_log.py", templates.CHAT_SAVE_SESSION_LOG_PY)
@@ -445,6 +447,11 @@ def refresh_project(path: Path, dry_run: bool = False) -> list:
         if upgraded != claude:
             wanted["CLAUDE.md"] = upgraded
     wanted[".claude/hooks/intent_staleness.py"] = templates.INTENT_STALENESS_PY
+    # A project from before 2.0.22 has no MODE file: it is already past its
+    # first session, so it gets "work" (today's behaviour). An existing MODE
+    # is the session's to change, never refresh's.
+    if not (path / ".claude" / "MODE").is_file():
+        wanted[".claude/MODE"] = "work\n"
     wanted[".claude/scripts/data_lake_intake.py"] = templates.V2_INTAKE_PY
     wanted[".claude/scripts/needs.py"] = templates.NEEDS_PY
     wanted[".claude/scripts/cleanvibe_upgrade.py"] = templates.CLEANVIBE_UPGRADE_PY

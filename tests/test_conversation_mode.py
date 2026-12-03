@@ -6,7 +6,20 @@ never reach the model, and lets the mode checks and her own prompts through.
 import json
 import unittest
 
-from tests.test_intent_staleness import _new, _run_hook
+import io
+import tempfile
+from contextlib import redirect_stdout
+from pathlib import Path
+
+from cleanvibe import project
+from tests.test_intent_staleness import _run_hook
+
+
+def _new():
+    proj = Path(tempfile.mkdtemp()) / "tea-notes"
+    with redirect_stdout(io.StringIO()):
+        project.new_project(proj, no_claude=True)
+    return proj
 
 LOOP = "[cleanvibe cron] First run python .claude/scripts/presence.py."
 
@@ -36,7 +49,9 @@ class ConversationModeTests(unittest.TestCase):
         self.assertFalse(_blocked(_run_hook(proj, LOOP)))
 
     def test_no_mode_file_lets_tick_through(self):
-        self.assertFalse(_blocked(_run_hook(_new(), LOOP)))
+        proj = _new()
+        (proj / ".claude" / "MODE").unlink()
+        self.assertFalse(_blocked(_run_hook(proj, LOOP)))
 
     def test_mode_checks_are_exempt(self):
         proj = _new()
@@ -50,6 +65,24 @@ class ConversationModeTests(unittest.TestCase):
         proj = _new()
         _mode(proj, "conversation")
         self.assertFalse(_blocked(_run_hook(proj, "hello, what is going on?")))
+
+
+
+class ModeFileTests(unittest.TestCase):
+    def test_new_project_starts_in_conversation(self):
+        proj = _new()
+        self.assertEqual((proj / ".claude" / "MODE").read_text(encoding="utf-8").strip(),
+                         "conversation")
+
+    def test_refresh_gives_old_projects_work_and_keeps_existing(self):
+        proj = _new()
+        mode = proj / ".claude" / "MODE"
+        mode.unlink()
+        self.assertIn(".claude/MODE", project.refresh_project(proj))
+        self.assertEqual(mode.read_text(encoding="utf-8").strip(), "work")
+        mode.write_text("conversation\n", encoding="utf-8")
+        self.assertNotIn(".claude/MODE", project.refresh_project(proj))
+        self.assertEqual(mode.read_text(encoding="utf-8").strip(), "conversation")
 
 
 if __name__ == "__main__":

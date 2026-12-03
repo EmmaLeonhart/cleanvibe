@@ -2963,3 +2963,4 @@ adding a schedule to a workflow file was still refused. Rule (a) now says such a
 edit needs a yes to that exact change, shown in a line or two; refused even so, the
 change goes in the needs file. Emma: "Yes". Unreleased. 366 tests pass.
 - 2026-12-02 20:1x: **v2.0.21** (Emma: "you should make another release"). Rule (a) covers workflow-file edits. 366 tests pass.
+- 2026-12-02 22:2x: **v2.0.22, conversation mode** (Emma, via pc-manager, ~22:0x and ~22:1x). `.claude/MODE` (`conversation` for new projects, `work` for existing ones at refresh); the UserPromptSubmit hook blocks `[cleanvibe cron]` ticks in conversation mode except the intake, Mode check and Conversation check; the 2-hour Conversation check; session-procedures, RULES.md and the reopen prompt updated. pc-manager's half (not idle-closing a conversation-mode session) is pc-manager's to ship. 373 tests pass, doctor clean.

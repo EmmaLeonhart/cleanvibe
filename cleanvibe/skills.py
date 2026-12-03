@@ -426,15 +426,45 @@ python .claude/scripts/needs.py add --kind action --needs body --title "Renew th
 
 _SESSION_PROCEDURES = """---
 name: session-procedures
-description: Use when a cleanvibe procedure comes up: work mode starting, the Thirty-minute intake or Mode check cron firing, or being asked to end gracefully. Gives the exact steps for each.
+description: Use when a cleanvibe procedure comes up: work mode starting, the user switching between conversation and work mode, the Thirty-minute intake, Mode check or Conversation check cron firing, or being asked to end gracefully. Gives the exact steps for each.
 ---
 
 # Session procedures
 
 The step-by-step procedures the project rules (`.claude/cleanvibe/RULES.md`) point to. They are kept here, not in the rules, so they are read only when needed.
 
+## The mode file
+`.claude/MODE` holds one word: `conversation` or `work`. A new project starts
+with `conversation`. While it says `conversation`, the project's hook blocks
+every `[cleanvibe cron]` prompt except the Thirty-minute intake, the Mode
+check and the Conversation check, so the work loop never runs and nothing of
+it shows in the chat. The loop's cron can stay registered.
+
+- **The user's word switches it.** "Work mode", "start working": write `work`,
+  commit, and (if it is not running) start the work loop. "Back to
+  conversation", "conversation mode": write `conversation`, commit, and
+  schedule the Conversation check (below). Conversation mode is not "on
+  hold": the project is being used as a conversation.
+- **The Mode check may move conversation to work** after the user's hour of
+  silence, never the reverse.
+- A session manager (PC manager) reads the file and does not idle-close a
+  session in conversation mode. The user's own closes always go through.
+
+## Conversation check
+When the flag is raised, schedule a one-time `CronCreate` job two hours from
+now (minute, hour, day and month pinned) with the prompt:
+
+    [cleanvibe cron] Conversation check: follow the Conversation check section of the session-procedures skill.
+
+When it fires, read the chat (the newest `sessions/*.md`) and judge whether
+the project is still really being used as a conversation. **Yes:** leave
+`conversation` and schedule the next check two hours out. **No:** write
+`work`, commit, and start the work loop (starting work mode below, if it
+never started). A flagged project is never an open-ended exemption.
+
 ## Starting work mode
-When work mode starts, do this once, in order, and commit as you go:
+When work mode starts, do this once, in order, and commit as you go. Step 0:
+write `work` to `.claude/MODE` and commit it, so the loop's ticks run.
 
 1. Read everything in `data_lake/` and the session logs. The chat is the
    subject by default; add what the material and the name say.

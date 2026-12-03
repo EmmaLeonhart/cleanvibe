@@ -25,6 +25,26 @@ self-exempting for replication-style bounded work.
 
 ---
 
+## v2.0.22 (2026-12-02) — conversation mode: the loop does not fire in a conversation
+
+From Emma, 2026-12-02: everything starts in conversation mode, a project can
+turn back into conversation mode, and in conversation mode the work loop must
+not even fire (until now the latest reply in a chat was always a tick report).
+
+- **`.claude/MODE`** (new file): `conversation` or `work`. New projects start
+  with `conversation`; `cleanvibe refresh` gives an existing project without
+  one `work`, and never changes one that exists.
+- **`intent_staleness.py` hook:** while MODE says `conversation`, every
+  `[cleanvibe cron]` prompt is blocked before the model sees it, except the
+  Thirty-minute intake, the Mode check and the new Conversation check. The
+  cron can stay registered.
+- **session-procedures:** new sections "The mode file" (the user's word
+  switches it; the Mode check may move conversation to work, never back) and
+  "Conversation check" (two hours after the flag is raised: still a
+  conversation, re-arm; otherwise write `work` and start the loop). Starting
+  work mode writes `work` first.
+- **RULES.md** ("Chat mode, then work mode") and the reopen prompt read MODE.
+
 ## v2.0.21 (2026-12-02) — a workflow-file edit needs a yes to that exact change
 
 - **RULES.md, "Outward actions need the user's yes in this chat":** a yes in chat
