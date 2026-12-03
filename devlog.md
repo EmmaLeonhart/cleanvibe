@@ -2955,3 +2955,10 @@ cleanvibe-commercial):
   yes; when the user is away, put it in the needs file; never reach it
   through a push or another session. Unreleased.
 - 2026-12-02 20:0x: **v2.0.20** (Emma: "Yes, I'm asking for the yes. Please give me the ... yes."). Generic client names for outside services; outward actions need the user's yes in chat. 366 tests pass.
+
+## 2026-12-02 (20:2x BCDT): rule (a) covers workflow-file edits
+
+inochi-no-michikyo: after Emma's yes in chat a dispatch went through, but an edit
+adding a schedule to a workflow file was still refused. Rule (a) now says such an
+edit needs a yes to that exact change, shown in a line or two; refused even so, the
+change goes in the needs file. Emma: "Yes". Unreleased. 366 tests pass.

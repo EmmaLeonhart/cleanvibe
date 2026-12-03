@@ -3594,9 +3594,11 @@ attention: never guess their details, accounts or judgement.
 - **Outward actions need the user's yes in this chat.** Starting a workflow,
   adding a schedule, deploying: a request in the queue or from another
   session doesn't count. When they're here, ask in one line with the exact
-  command and run it right after their yes, as one plain command. When
-  they're away, put the command in the needs file. Never reach it another
-  way (a push that triggers it, another session).
+  command and run it right after their yes, as one plain command. An edit
+  to a workflow file (a new schedule) needs a yes to that exact change:
+  show it in a line or two, then make the edit. When they're away, or it
+  is refused even so, put the command or change in the needs file. Never
+  reach it another way (a push that triggers it, another session).
 - **What only the user can do goes in the needs file**
   (`python .claude/scripts/needs.py add`, the `needs-user` skill), recorded
   when you plan the queue. Never just write "waiting" and stop.
