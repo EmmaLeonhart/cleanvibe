@@ -2954,3 +2954,4 @@ cleanvibe-commercial):
   rule: ask in one line with the exact command and run it right after the
   yes; when the user is away, put it in the needs file; never reach it
   through a push or another session. Unreleased.
+- 2026-12-02 20:0x: **v2.0.20** (Emma: "Yes, I'm asking for the yes. Please give me the ... yes."). Generic client names for outside services; outward actions need the user's yes in chat. 366 tests pass.

@@ -25,6 +25,18 @@ self-exempting for replication-style bounded work.
 
 ---
 
+## v2.0.20 (2026-12-02) — generic client names; outward actions need the user's yes in chat
+
+From four permission refusals in one project on 2026-12-02.
+
+- **RULES.md:** scripts that call outside services name themselves generically
+  (a User-Agent like `<project>-<purpose>/1.0`), never the user's email, name or
+  account.
+- **RULES.md:** outward actions (starting a workflow, adding a schedule,
+  deploying) need the user's yes in this chat. Ask in one line with the exact
+  command and run it right after the yes; when they're away, put the command in
+  the needs file; never reach it another way.
+
 ## v2.0.19 (2026-11-30) — engagement states, no blocked queue items, terms name real things
 
 From Emma's 2026-11-29 notes: "the worst failure mode ... is when an agent is too
