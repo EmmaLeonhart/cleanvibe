@@ -45,13 +45,11 @@ That's the whole loop. Each time it fires:
    question, make the call yourself, do it, and record the decision.
    **There is no such thing as a blocked queue item** (Emma, 2026-11-29).
    If the first item needs information only the user has (a fact, an
-   account, a preference they hold, not a judgement call you can make), the
-   **hour rule** applies: record it with the `needs-user` skill, ask for it
-   in this chat if they are engaged, and otherwise through the session that
-   coordinates (a PC manager, if the project has one), and keep pressing,
-   for up to an hour. Still nothing after an hour: the item stays first,
-   start any long job the project runs at session end (unwatched), and
-   stop gracefully. The next session starts on the same item.
+   account, a preference they hold, not a judgement call you can make):
+   record it with the `needs-user` skill, ask for it in this chat if they
+   are engaged, and otherwise through the session that coordinates (a PC
+   manager, if the project has one), and keep pressing. The item stays
+   first.
    **Why:** told to skip what was blocked, inochi-no-michikyo found every
    item blocked, drained nothing, never reached a graceful stop, and kept
    running and annotating; her answers, meanwhile, were never asked for.
@@ -117,8 +115,7 @@ These are how the work is done, not reasons to stop the loop.
 - **Do not turn the cron off yourself.** Not because the queue is empty, not
   because a tick failed, not because something looks risky, and not at the
   end of a burst of work. Only the user stops it (directly, or through the
-  `emergency-stop` skill), with one exception: the hour rule above ends in a
-  graceful stop.
+  `emergency-stop` skill).
 - **A graceful stop ends this window only.** Asked to end gracefully: delete
   all crons; finish the current task to completion; if a long-running script
   or process you started is still going, keep ONE cron every 30 minutes that

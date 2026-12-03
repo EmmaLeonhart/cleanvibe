@@ -25,6 +25,30 @@ self-exempting for replication-style bounded work.
 
 ---
 
+## v2.0.23 (2026-12-03) — the hour rule leaves the template
+
+From Emma, 2026-12-03 (in inochi-no-michikyo): "The graceful stop after an
+hour thing is only supposed to be for this repository [...] It was somehow
+added to the autonomous loop skill when it's exclusive to this repository."
+It now lives only in inochi-no-michikyo's own CLAUDE.md.
+
+- **`autonomous-loop`:** under "There is no such thing as a blocked queue
+  item", an item that needs information only the user has is recorded with
+  `needs-user` and pressed for (in this chat if they are engaged, otherwise
+  through the session that coordinates); the item stays first. The "for up
+  to an hour, then stop gracefully" part is gone, and so is the hour-rule
+  exception under "Keep it running": only the user stops the cron.
+- **`needs-user`:** "Then keep working" no longer points at the hour rule.
+- **RULES.md:** "Keep going without asking" says "Press for it
+  (`autonomous-loop`)".
+
+Replace both skill files whole with the shipped versions, and RULES.md with
+`cleanvibe refresh` (or by hand: drop "the hour rule in " from that line).
+If this project's own CLAUDE.md has an hour rule of its own, keep it: that
+is the project's rule, not the template's.
+
+---
+
 ## v2.0.22 (2026-12-02) — conversation mode: the loop does not fire in a conversation
 
 From Emma, 2026-12-02: everything starts in conversation mode, a project can

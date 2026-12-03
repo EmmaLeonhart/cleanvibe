@@ -67,8 +67,8 @@ python .claude/scripts/needs.py add --kind action --needs body --title "Renew th
 
 - **A record does not let you skip the item.** Note its `NE-<n>` on the
   queue item, which stays first. Press for the answer (ask while they are
-  engaged; otherwise through the session that coordinates) for up to an
-  hour, then follow the hour rule in `autonomous-loop`. A judgement call you
+  engaged; otherwise through the session that coordinates), as
+  `autonomous-loop` says. A judgement call you
   can make yourself is not a need: make it and record why.
 - **Their own tasks are not queue items.** What only they can do lives in
   the needs file; `queue.md` holds the agent's work.

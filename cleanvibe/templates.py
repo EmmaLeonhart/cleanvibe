@@ -3583,7 +3583,7 @@ attention: never guess their details, accounts or judgement.
   they have (a fact, an account, a preference they hold) is not yours to
   guess: the worst failure is "too insistent on doing the work and not
   insistent enough on getting information from the person" (Emma,
-  2026-11-29). Press for it (the hour rule in `autonomous-loop`).
+  2026-11-29). Press for it (`autonomous-loop`).
 - **A newer word replaces the older rule.** When what the user says now
   supersedes a rule in `INTENT.md`, `CLAUDE.md` or the queue, edit the old
   rule out; never leave it standing beside the new one. A real conflict

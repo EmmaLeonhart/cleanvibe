@@ -78,7 +78,9 @@ class TestProjectFiles(unittest.TestCase):
     def test_no_blocked_queue_items(self):
         from cleanvibe import skills
         self.assertIn("There is no such thing as a blocked queue item", skills.SKILLS["autonomous-loop"])
-        self.assertIn("hour rule", skills.SKILLS["needs-user"])
+        # Emma, 2026-12-03: the hour rule is inochi-no-michikyo's own, not the template's.
+        for name in ("autonomous-loop", "needs-user"):
+            self.assertNotIn("hour rule", skills.SKILLS[name])
         self.assertNotIn("Leave the blocked item in", skills.SKILLS["needs-user"])
         self.assertIn("holds only work this agent can drain", skills.SKILLS["queue-driven-workflow"])
 
