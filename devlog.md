@@ -2969,3 +2969,7 @@ change goes in the needs file. Emma: "Yes". Unreleased. 366 tests pass.
 ## 2026-12-04: CI green again on Python 3.9
 
 The shipped `permission_denials.py` called `Path.write_text(..., newline=...)`, which only exists from Python 3.10, so `--open` exited 1 on 3.9 (red since at least v2.0.21). It now writes through `open(..., newline=...)`, which 3.9 has. The test asserts the exit code with the script's stderr as the message, so the next failure shows its traceback. Full suite passes on 3.9 and 3.13 locally.
+
+## 2026-12-04: queue.md holds only the items
+
+Emma (via pc-manager): queue.md contains only the work items, with no instructions, provenance notes or done-lines, and is literally empty when the work is done; how to use it lives in the skill and CLAUDE.md. Added to `queue-driven-workflow` (skills.py and the vendored copy), with a test. Seen in inochi-no-michikyo and personal-branding.

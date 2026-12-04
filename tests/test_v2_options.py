@@ -84,6 +84,13 @@ class TestProjectFiles(unittest.TestCase):
         self.assertNotIn("Leave the blocked item in", skills.SKILLS["needs-user"])
         self.assertIn("holds only work this agent can drain", skills.SKILLS["queue-driven-workflow"])
 
+    def test_queue_md_holds_only_items(self):
+        # Emma, 2026-12-04: no instructions, provenance notes or done-lines in queue.md.
+        from cleanvibe import skills
+        body = skills.SKILLS["queue-driven-workflow"]
+        self.assertIn("`queue.md` contains only the items themselves", body)
+        self.assertIn("the file is literally empty", body)
+
 
 class TestCli(unittest.TestCase):
     def test_new_accepts_the_options(self):
