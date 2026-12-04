@@ -26,9 +26,11 @@ class PermissionDenialsTest(unittest.TestCase):
         return root
 
     def _run(self, root, *args):
-        return subprocess.run([sys.executable, str(root / ".claude" / "scripts" /
-                                                   "permission_denials.py"), *args],
-                              cwd=root, capture_output=True, text=True, check=True)
+        r = subprocess.run([sys.executable, str(root / ".claude" / "scripts" /
+                                                "permission_denials.py"), *args],
+                           cwd=root, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)  # show the traceback, not just exit 1
+        return r
 
     def test_no_refusals_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:

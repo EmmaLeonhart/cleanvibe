@@ -4689,7 +4689,9 @@ def main(argv):
     denials = collect()
     if not denials and not OUT.exists():
         return 0  # nothing refused yet: don't add an empty file
-    OUT.write_text(render(ROOT.name, denials), encoding="utf-8", newline="\n")
+    # Path.write_text(newline=) is 3.10+; open() takes newline on 3.9.
+    with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(render(ROOT.name, denials))
     if "--open" in argv:
         for d in denials:
             if not d["retried"]:

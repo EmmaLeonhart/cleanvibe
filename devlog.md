@@ -2965,3 +2965,8 @@ change goes in the needs file. Emma: "Yes". Unreleased. 366 tests pass.
 - 2026-12-02 20:1x: **v2.0.21** (Emma: "you should make another release"). Rule (a) covers workflow-file edits. 366 tests pass.
 - 2026-12-02 22:2x: **v2.0.22, conversation mode** (Emma, via pc-manager, ~22:0x and ~22:1x). `.claude/MODE` (`conversation` for new projects, `work` for existing ones at refresh); the UserPromptSubmit hook blocks `[cleanvibe cron]` ticks in conversation mode except the intake, Mode check and Conversation check; the 2-hour Conversation check; session-procedures, RULES.md and the reopen prompt updated. pc-manager's half (not idle-closing a conversation-mode session) is pc-manager's to ship. 373 tests pass, doctor clean.
 - 2026-12-03 04:0x: **v2.0.23, the hour rule leaves the template** (Emma, relayed from inochi-no-michikyo through pc-manager; her words at inochi's sessions/2026-12-02_ab236355.md). The "for up to an hour, then stop gracefully" rule was inochi-no-michikyo's own and is now only in its CLAUDE.md (b1a883aa there). Removed from `autonomous-loop`, `needs-user` and RULES.md; the test now asserts its absence.
+
+## 2026-12-04: CI green again on Python 3.9
+
+The shipped `permission_denials.py` called `Path.write_text(..., newline="
+")`, which only exists from Python 3.10, so `--open` exited 1 on 3.9 (red since at least v2.0.21). It now writes through `open(..., newline=...)`, which 3.9 has. The test asserts the exit code with the script's stderr as the message, so the next failure shows its traceback. Full suite passes on 3.9 and 3.13 locally.
