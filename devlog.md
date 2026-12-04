@@ -2973,3 +2973,7 @@ The shipped `permission_denials.py` called `Path.write_text(..., newline=...)`, 
 ## 2026-12-04: queue.md holds only the items
 
 Emma (via pc-manager): queue.md contains only the work items, with no instructions, provenance notes or done-lines, and is literally empty when the work is done; how to use it lives in the skill and CLAUDE.md. Added to `queue-driven-workflow` (skills.py and the vendored copy), with a test. Seen in inochi-no-michikyo and personal-branding.
+
+## 2026-12-04: v2.0.24
+
+queue.md holds only the items (queue-driven-workflow) and the Python 3.9 fix to permission_denials.py. Released without asking, on Emma's word that a release needs no special permission from her.

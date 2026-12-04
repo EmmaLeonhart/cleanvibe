@@ -25,6 +25,17 @@ self-exempting for replication-style bounded work.
 
 ---
 
+## v2.0.24 (2026-12-04) — queue.md holds only the items; Python 3.9 fix
+
+- **`queue-driven-workflow`:** a new rule, from Emma (2026-12-04): `queue.md`
+  contains only the items themselves. No instructions on how to use the
+  file, no headings or notes about where items came from or who said what,
+  no done-lines: when the work is done, the file is literally empty. How to
+  use it lives in the skill and CLAUDE.md.
+- **`.claude/scripts/permission_denials.py`:** no longer uses
+  `Path.write_text(newline=)`, which needs Python 3.10, so `--open` works on
+  Python 3.9 again.
+
 ## v2.0.23 (2026-12-03) — the hour rule leaves the template
 
 From Emma, 2026-12-03 (in inochi-no-michikyo): "The graceful stop after an
