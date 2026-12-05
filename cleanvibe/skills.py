@@ -167,8 +167,9 @@ These are how the work is done, not reasons to stop the loop.
   or process you started is still going, keep ONE cron every 30 minutes that
   only checks whether it has finished, and be there when it ends to look at
   the result, save its data, commit and push; write `handoff.md` at the repo
-  root (what you were doing, where each piece stands, what is running or half
-  done, what the next session should do first); commit and push. Then send
+  root (what you were doing, what is running or half done, what the next
+  session should do first, the firm things learned; tasks and what waits on
+  the user stay in `queue.md` and the needs file); commit and push. Then send
   the stop reply once (listing any running job and the deleted cron ids) and
   stay quiet. If a PC manager asked for the stop, the very last act is one
   message to it: `stop finished: <project folder name>`; don't answer acknowledgements of it. Stopped windows are closed
@@ -539,8 +540,10 @@ because two sessions share this repo), do this, in order:
    Be there when it ends: look at what happened, save its data, commit
    and push. Only then carry on with the stop.
 4. Write `handoff.md` at the repo root: what this session was doing,
-   where each piece of work stands, what is running or half done, and
-   what the next session should do first. Replace the previous one.
+   what is running or half done, what the next session should do first,
+   and the firm things it learned (decisions, how things work, where
+   things are). Tasks and what waits on the user stay in `queue.md` and
+   the needs file, not here: point to them. Replace the previous one.
 5. Commit and push. Then stop: send the stop reply once (it lists any
    job from step 3 and the deleted cron ids) and stay quiet. A stopped
    window is closed once it has been idle, and every message to or from

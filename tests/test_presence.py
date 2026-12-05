@@ -1,6 +1,7 @@
 """The shipped presence check (.claude/scripts/presence.py, since 2.0.18)."""
 import importlib.util
 import json
+import os
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -32,10 +33,18 @@ class PresenceTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         (self.root / "sessions").mkdir()
+        # Never read the real machine config (~/.cleanvibe/config.json).
+        self.home = self.root / "cv-home"
+        self._old_home = os.environ.get("CLEANVIBE_HOME")
+        os.environ["CLEANVIBE_HOME"] = str(self.home)
         self.mod = load(self.root)
         self.now = datetime(2026, 11, 28, 23, 0, tzinfo=timezone.utc)
 
     def tearDown(self):
+        if self._old_home is None:
+            os.environ.pop("CLEANVIBE_HOME", None)
+        else:
+            os.environ["CLEANVIBE_HOME"] = self._old_home
         self.tmp.cleanup()
 
     def write_session(self, *lines):
@@ -102,6 +111,19 @@ class PresenceTests(unittest.TestCase):
         self.assertIsNotNone(p["location_since"])
         self.assertTrue(self.mod.line(p).startswith("home since "))
 
+    def test_location_from_the_machine_setting(self):
+        # Emma, 2026-12-04: every session checks where she is, not only the
+        # one project whose marker names the log.
+        log = self.root / "where.log"
+        log.write_text("2026-11-28T02:31:00-07:00 home-exit"+chr(10), encoding="utf-8")
+        self.home.mkdir()
+        (self.home / "config.json").write_text(json.dumps({"location_log": str(log)}),
+                                               encoding="utf-8")
+        (self.root / ".cleanvibe.json").write_text("{}", encoding="utf-8")
+        p = self.mod.presence(self.root, self.now)
+        self.assertEqual(p["location"], "away")
+        self.assertTrue(self.mod.line(p).startswith("away since "))
+
     def test_location_unknown_without_config(self):
         (self.root / ".cleanvibe.json").write_text("{}", encoding="utf-8")
         p = self.mod.presence(self.root, self.now)
@@ -118,6 +140,17 @@ class PresenceIsWiredIn(unittest.TestCase):
         loop = skills.SKILLS["autonomous-loop"]
         self.assertIn("[cleanvibe cron] First run python .claude/scripts/presence.py", loop)
         self.assertIn("do nothing else", loop)
+
+    def test_whereabouts_first_and_firm_notes(self):
+        # Emma, 2026-12-04 (via pc-manager): whereabouts first in every session;
+        # notes keep only firm things, never used-up items.
+        rules = templates.v2_rules_md()
+        self.assertIn("as the first action of every session and", rules)
+        self.assertIn("Notes keep only firm things", rules)
+        resume = templates.v2_resume_prompt("C:/x/y")
+        self.assertTrue(resume.split(". ", 1)[1].startswith(
+            "First run python .claude/scripts/presence.py"))
+        self.assertIn("checking live the status of anything waiting", resume)
 
 
 if __name__ == "__main__":

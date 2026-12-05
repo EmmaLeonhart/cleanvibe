@@ -283,7 +283,7 @@ class TestV2Prompts(unittest.TestCase):
         bat = templates.v2_runclaude_bat("/x", auto_named=True)
         self.assertIn(templates.v2_resume_prompt(""), bat)
         # The .bat names no path (%~dp0 is its folder): no dangling " at ".
-        self.assertIn("existing cleanvibe project. Catch up", bat)
+        self.assertIn("existing cleanvibe project. First run python .claude/scripts/presence.py", bat)
         self.assertTrue(bat.rstrip().endswith("--remote-control"))
 
 

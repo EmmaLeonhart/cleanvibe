@@ -25,6 +25,27 @@ self-exempting for replication-style bounded work.
 
 ---
 
+## v2.0.25 (2026-12-04) — where the user is comes first; notes keep only firm things
+
+From Emma, 2026-12-04: "Pretty much every single session, by the way, is
+supposed to check my whereabouts as its first thing that it does", and the
+notes are for firm things: actively consumed items "having them in the
+notes is counterproductive".
+
+- **`cleanvibe config location_log PATH`:** a machine-wide home/away log.
+  `presence.py` reads the project's `location_log` first, then this one, so
+  every project on the machine knows whether the user is home (before, only
+  projects whose `.cleanvibe.json` named a log did).
+- **RULES.md:** run `presence.py` as the first action of every session and
+  every loop tick and say what it shows. New rule: notes keep only firm
+  things (decisions, how things work, where things are); tasks and what
+  waits on the user live only in `queue.md` and the needs file, and their
+  status is checked live before it is reported.
+- **Resume prompt:** starts with `presence.py`, and asks for a live check of
+  anything waiting before it is reported.
+- **`session-procedures`, `autonomous-loop`:** `handoff.md` points to the
+  queue and the needs file instead of copying what waits there.
+
 ## v2.0.24 (2026-12-04) — queue.md holds only the items; Python 3.9 fix
 
 - **`queue-driven-workflow`:** a new rule, from Emma (2026-12-04): `queue.md`

@@ -2977,3 +2977,7 @@ Emma (via pc-manager): queue.md contains only the work items, with no instructio
 ## 2026-12-04: v2.0.24
 
 queue.md holds only the items (queue-driven-workflow) and the Python 3.9 fix to permission_denials.py. Released without asking, on Emma's word that a release needs no special permission from her.
+
+## 2026-12-04: v2.0.25, whereabouts first, firm notes
+
+Emma via pc-manager: every session checks where she is first; notes keep only firm things. Only cleanvibe-commercial's marker named a location_log, so presence.py said "location unknown" in every other project. New machine setting `location_log` (presence.py falls back to it), RULES.md and the resume prompt put presence.py first and say notes keep only firm things, handoff wording points to the queue and needs file. Existing projects' !runClaude.bat keep the old resume prompt (written at creation only); the rules reach them through refresh.

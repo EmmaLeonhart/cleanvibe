@@ -121,8 +121,9 @@ These are how the work is done, not reasons to stop the loop.
   or process you started is still going, keep ONE cron every 30 minutes that
   only checks whether it has finished, and be there when it ends to look at
   the result, save its data, commit and push; write `handoff.md` at the repo
-  root (what you were doing, where each piece stands, what is running or half
-  done, what the next session should do first); commit and push. Then send
+  root (what you were doing, what is running or half done, what the next
+  session should do first, the firm things learned; tasks and what waits on
+  the user stay in `queue.md` and the needs file); commit and push. Then send
   the stop reply once (listing any running job and the deleted cron ids) and
   stay quiet. If a PC manager asked for the stop, the very last act is one
   message to it: `stop finished: <project folder name>`; don't answer acknowledgements of it. Stopped windows are closed

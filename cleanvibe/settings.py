@@ -7,6 +7,7 @@ be moved with the CLEANVIBE_HOME environment variable (tests use it).
     cleanvibe config                         # list every setting
     cleanvibe config actions_on_private      # print one
     cleanvibe config actions_on_private true # change one
+    cleanvibe config location_log ~/where.log  # where the user is, for every project
 """
 from __future__ import annotations
 
@@ -22,6 +23,12 @@ SETTINGS = {
         "Let private repos run GitHub Actions CI on push and pull request. "
         "Off: a private repo gets no CI workflow, and its tests run locally "
         "before each push.",
+    ),
+    "location_log": (
+        "",
+        "Path to the user's home/away log (lines of `<ISO time> home-enter` or "
+        "`home-exit`). Every project's presence.py reads it, unless the "
+        "project's .cleanvibe.json names its own location_log.",
     ),
 }
 

@@ -3290,7 +3290,9 @@ def v2_resume_prompt(path) -> str:
     """Starting prompt when an existing cleanvibe project is reopened."""
     prompt = (
         f"This is a new session in an existing cleanvibe project{_prompt_path(path)}. "
-        f"Catch up before doing anything: read CLAUDE.md (and .claude/cleanvibe/RULES.md "
+        f"First run python .claude/scripts/presence.py and say what it shows: "
+        f"whether I am home or away and since when, and whether I am in the chat. "
+        f"Then catch up: read CLAUDE.md (and .claude/cleanvibe/RULES.md "
         f"if it imports one), INTENT.md and the newest "
         f"session log in sessions/, and queue.md if there is one. Then run git "
         f"status: uncommitted changes are work an earlier session left when it was "
@@ -3306,7 +3308,9 @@ def v2_resume_prompt(path) -> str:
         f"that made them, so a relaunch has none. "
         f"If the weekly cleanvibe update check in CLAUDE.md is due, run "
         f"the cleanvibe-update-check skill. "
-        f"Then tell me briefly where things stand. If I reply, follow my lead; if "
+        f"Then tell me briefly where things stand, checking live the status of "
+        f"anything waiting before you report it: the notes are what an earlier "
+        f"session saw, not what is true now. If I reply, follow my lead; if "
         f"I say nothing, carry on with the work already planned. {_KEEP_GOING}"
     )
     if not _prompt_safe(prompt):
@@ -3503,10 +3507,15 @@ little or nothing, and may not be here at all.
 
 **Their presence comes first** (Emma, 2026-11-28: cleanvibe is "about
 managing the resources of my presence or absence"). Run
-`python .claude/scripts/presence.py`. Their attention has two sides:
+`python .claude/scripts/presence.py` as the first action of every session and
+every loop tick, and say what it shows (home or away and since when, in the
+chat or not) before anything else (Emma, 2026-12-04: "every single session
+[...] is supposed to check my whereabouts as its first thing"). Their
+attention has two sides:
 **engaged** (in the chat with this agent; presence.py says "in the chat",
 they wrote in the last 30 minutes) or not, and **able to authenticate**
-(home, at the machine; if the project has a `location_log`) or not.
+(home, at the machine; from the `location_log` the project or the machine
+names, `cleanvibe config location_log PATH`) or not.
 Engagement is "the least renewable resource, the most easy to squander"
 (Emma, 2026-11-29). Authentication is per machine; engagement is per agent.
 - **Engaged and explaining (in flow):** listen and capture. Only talk with
@@ -3547,6 +3556,12 @@ attention: never guess their details, accounts or judgement.
   `session-procedures` skill. Never write it into `INTENT.md`, the queue or
   any other note as a rule.
 - **Read `handoff.md` when earlier work comes up**, and at session start.
+- **Notes keep only firm things**: decisions, how things work, where things
+  are. Items that get used up (tasks, what waits on the user, applications
+  to submit, their status) never go in `handoff.md`, `INTENT.md` or other
+  notes; they live only where finishing them deletes them (`queue.md`, the
+  needs file), and their status is checked live before it is reported (Emma,
+  2026-12-04: "having them in the notes is counterproductive").
 - **Search before you say you don't know something about the user**: the
   places their global instructions name, their other projects, accounts open
   in the browser. Only then is it theirs to supply.
@@ -5224,8 +5239,10 @@ decide what a session may do:
   chat      the user wrote in this project within the last CHAT_MINUTES:
             only talk with them (no write-ups, lookups or commits).
   location  home or away, from a log of home-enter/home-exit lines, if the
-            project names one in .cleanvibe.json ("location_log"). Work that
-            needs them at the computer goes in front of them when home.
+            project names one in .cleanvibe.json ("location_log") or the
+            machine does (~/.cleanvibe/config.json, `cleanvibe config
+            location_log PATH`). Work that needs them at the computer goes
+            in front of them when home.
 
     python .claude/scripts/presence.py          # one line
     python .claude/scripts/presence.py --json
@@ -5303,13 +5320,30 @@ def last_message(root=ROOT):
     return last
 
 
+def _location_log(root):
+    """The project's location_log, else the machine's (cleanvibe config)."""
+    import os
+    places = [root / ".cleanvibe.json"]
+    home = os.environ.get("CLEANVIBE_HOME")
+    places.append((Path(home) if home else Path.home() / ".cleanvibe") / "config.json")
+    for place in places:
+        try:
+            value = json.loads(place.read_text(encoding="utf-8")).get("location_log")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if value:
+            return Path(str(value)).expanduser()
+    return None
+
+
 def location(root=ROOT):
     """("home" | "away" | "unknown", since-datetime or None)."""
+    log = _location_log(root)
+    if log is None:
+        return "unknown", None
     try:
-        marker = json.loads((root / ".cleanvibe.json").read_text(encoding="utf-8"))
-        log = Path(str(marker["location_log"])).expanduser()
         lines = [ln.split() for ln in log.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError):
         return "unknown", None
     for parts in reversed(lines):
         if len(parts) >= 2 and parts[1] in ("home-enter", "home-exit"):

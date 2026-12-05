@@ -32,6 +32,12 @@ class SettingsTest(unittest.TestCase):
         saved = json.loads(Path(self.tmp.name, "config.json").read_text())
         self.assertEqual(saved, {"actions_on_private": True})
 
+    def test_location_log_is_a_path_setting(self):
+        self.assertEqual(settings.get("location_log"), "")
+        settings.set_value("location_log", "~/where.log")
+        saved = json.loads(Path(self.tmp.name, "config.json").read_text())
+        self.assertEqual(saved, {"location_log": "~/where.log"})
+
     def test_bad_value_and_unknown_name(self):
         with self.assertRaises(ValueError):
             settings.set_value("actions_on_private", "maybe")
