@@ -24,6 +24,12 @@ SETTINGS = {
         "Off: a private repo gets no CI workflow, and its tests run locally "
         "before each push.",
     ),
+    "contact_email": (
+        "",
+        "The contact address scripts put in their User-Agent when they call "
+        "outside services (Wikimedia asks for one). Empty: a generic "
+        "<project>-<purpose>/1.0 name.",
+    ),
     "location_log": (
         "",
         "Path to the user's home/away log (lines of `<ISO time> home-enter` or "

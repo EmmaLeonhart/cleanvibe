@@ -3585,10 +3585,12 @@ attention: never guess their details, accounts or judgement.
   locally before every push. Only the user can allow it (`cleanvibe config
   actions_on_private true`); never set it yourself.
 - **No crud**: one-off work goes in `scratch/` (gitignored).
-- **Scripts that call outside services name themselves generically**: a
-  User-Agent like `<project>-<purpose>/1.0`, never the user's email, name or
-  account. Their details are private, and the privacy check refuses each
-  script that sends them.
+- **Scripts that call outside services carry the contact address the user
+  chose**: `cleanvibe config contact_email` (Emma, 2026-12-04). Never strip
+  it to get past a privacy check; read such files with the Grep and Read
+  tools instead. With no address set, a User-Agent like
+  `<project>-<purpose>/1.0`, and never another of the user's emails, their
+  name or account.
 - **Commit everything worth keeping, regularly**, saying what and why; once
   the repo is on GitHub (*Publishing* and *Repository name* in CLAUDE.md),
   push every commit.

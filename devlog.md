@@ -2981,3 +2981,7 @@ queue.md holds only the items (queue-driven-workflow) and the Python 3.9 fix to 
 ## 2026-12-04: v2.0.25, whereabouts first, firm notes
 
 Emma via pc-manager: every session checks where she is first; notes keep only firm things. Only cleanvibe-commercial's marker named a location_log, so presence.py said "location unknown" in every other project. New machine setting `location_log` (presence.py falls back to it), RULES.md and the resume prompt put presence.py first and say notes keep only firm things, handoff wording points to the queue and needs file. Existing projects' !runClaude.bat keep the old resume prompt (written at creation only); the rules reach them through refresh.
+
+## 2026-12-04: v2.0.26, the contact address the user chose
+
+The generic-User-Agent rule replaced by `cleanvibe config contact_email` (Emma's word); never strip it to get past a privacy check. The address itself stays out of this public repo.

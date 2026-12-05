@@ -25,6 +25,19 @@ self-exempting for replication-style bounded work.
 
 ---
 
+## v2.0.26 (2026-12-04) — scripts carry the contact address the user chose
+
+From Emma, 2026-12-04: the address she chose should be in User-Agents. The
+old rule ("name themselves generically", never the user's email) had
+sessions strip her address to get past a built-in privacy plugin's
+refusals.
+
+- **`cleanvibe config contact_email ADDRESS`:** the address scripts put in
+  their User-Agent when they call outside services.
+- **RULES.md:** scripts carry that address; never strip it to get past a
+  privacy check (read such files with the Grep and Read tools). With none
+  set, a generic `<project>-<purpose>/1.0`.
+
 ## v2.0.25 (2026-12-04) — where the user is comes first; notes keep only firm things
 
 From Emma, 2026-12-04: "Pretty much every single session, by the way, is

@@ -38,6 +38,15 @@ class SettingsTest(unittest.TestCase):
         saved = json.loads(Path(self.tmp.name, "config.json").read_text())
         self.assertEqual(saved, {"location_log": "~/where.log"})
 
+    def test_contact_email_setting_and_rule(self):
+        # Emma, 2026-12-04: her chosen address goes in User-Agents, not stripped.
+        from cleanvibe import templates
+        self.assertEqual(settings.get("contact_email"), "")
+        rules = templates.v2_rules_md()
+        self.assertIn("cleanvibe config contact_email", rules)
+        self.assertIn("Never strip it to get past a privacy check", " ".join(rules.split()))
+        self.assertNotIn("name themselves generically", rules)
+
     def test_bad_value_and_unknown_name(self):
         with self.assertRaises(ValueError):
             settings.set_value("actions_on_private", "maybe")
