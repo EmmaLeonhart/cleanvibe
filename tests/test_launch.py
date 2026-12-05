@@ -65,7 +65,7 @@ class TestWindowsLaunch(unittest.TestCase):
     def test_new_console_breaking_away_with_clean_env(self):
         popen = self._launch(remote_control=True)
         args, kwargs = popen.call_args_list[-1]
-        self.assertEqual(args[0], ["cmd", "/k", "claude", "hello there", "--remote-control"])
+        self.assertEqual(args[0], ["cmd", "/c", "claude", "hello there", "--remote-control"])
         self.assertTrue(kwargs["creationflags"] & launch._CREATE_NEW_CONSOLE)
         self.assertTrue(kwargs["creationflags"] & launch._CREATE_BREAKAWAY_FROM_JOB)
         self.assertNotIn("CLAUDE_CODE_CHILD_SESSION", kwargs["env"])

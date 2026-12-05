@@ -397,7 +397,7 @@ current marching orders and reconcile it with the content preserved below it.
 # mode is for, and what to do first. The same prompt goes into the generated
 # `!runClaude.bat`, so a relaunch re-orients the session the same way.
 #
-# The prompt is passed as a command-line argument through `cmd /k` (Windows)
+# The prompt is passed as a command-line argument through `cmd /c` (Windows)
 # and a .bat file, so it must stay plain single-line text: none of the
 # characters in _PROMPT_UNSAFE, which cmd.exe or batch would interpret.
 # ---------------------------------------------------------------------------

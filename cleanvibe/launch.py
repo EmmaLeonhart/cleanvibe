@@ -11,7 +11,8 @@ the parent session's identity before launching.
 
 The launch itself:
 
-* **Windows**: a new console window (``cmd /k claude ...``), in a new process
+* **Windows**: a new console window (``cmd /c claude ...``: it closes when Claude
+  exits, so finished sessions leave no console behind), in a new process
   group, breaking away from the caller's job object when the caller allows
   it, so it survives the agent's shell call finishing.
 * **Unix with a terminal**: replace this process with ``claude`` (as before).
@@ -121,14 +122,14 @@ def _launch_windows(path: Path, command: list, env: dict, show_folder: bool = Tr
     flags = _CREATE_NEW_CONSOLE | _CREATE_NEW_PROCESS_GROUP
     try:
         subprocess.Popen(
-            ["cmd", "/k", *command], cwd=str(path), env=env,
+            ["cmd", "/c", *command], cwd=str(path), env=env,
             creationflags=flags | _CREATE_BREAKAWAY_FROM_JOB,
         )
     except PermissionError:
         # The caller's job object forbids breakaway; a plain new console still
         # works, it just may close when the caller's job ends.
         subprocess.Popen(
-            ["cmd", "/k", *command], cwd=str(path), env=env, creationflags=flags,
+            ["cmd", "/c", *command], cwd=str(path), env=env, creationflags=flags,
         )
 
 

@@ -2,7 +2,7 @@
 
 Every mode launches Claude with a first message saying the project was started
 with cleanvibe, which mode, and what to do first. The prompt travels through
-`cmd /k` and a .bat file, so it must stay free of cmd-special characters.
+`cmd /c` and a .bat file, so it must stay free of cmd-special characters.
 """
 
 import unittest
