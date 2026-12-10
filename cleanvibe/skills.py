@@ -166,7 +166,9 @@ These are how the work is done, not reasons to stop the loop.
   all crons; finish the current task to completion; if a long-running script
   or process you started is still going, keep ONE cron every 30 minutes that
   only checks whether it has finished, and be there when it ends to look at
-  the result, save its data, commit and push; write `handoff.md` at the repo
+  the result, save its data, commit and push (if creating that cron is
+  refused, write the check into `handoff.md` for the next session and go
+  on; never route around the refusal); write `handoff.md` at the repo
   root (what you were doing, what is running or half done, what the next
   session should do first, the firm things learned; tasks and what waits on
   the user stay in `queue.md` and the needs file); commit and push. Then send
@@ -538,7 +540,12 @@ because two sessions share this repo), do this, in order:
 3. If a long-running script or process you started is still going, keep
    ONE cron, every 30 minutes, that only checks whether it has finished.
    Be there when it ends: look at what happened, save its data, commit
-   and push. Only then carry on with the stop.
+   and push. Only then carry on with the stop. Its prompt says what it
+   is ("graceful stop: check whether <job> has finished"). If creating
+   it is refused, don't retry it or route around it: write the check
+   into `handoff.md` (what is running, how to tell it finished, what to
+   do with the result), name the job in the stop reply, and go on with
+   the stop; the next session does the check.
 4. Write `handoff.md` at the repo root: what this session was doing,
    what is running or half done, what the next session should do first,
    and the firm things it learned (decisions, how things work, where

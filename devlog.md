@@ -2989,3 +2989,7 @@ The generic-User-Agent rule replaced by `cleanvibe config contact_email` (Emma's
 ## 2026-12-05: v2.0.27, session consoles close when Claude exits
 
 pc-manager (Emma: "it's a big issue"): since about midday 2026-12-04 no new console could start from a session on her PC (0xC0000142, STATUS_DLL_INIT_FAILED). Cause: `launch._launch_windows` ran `cmd /k claude ...`, and `/k` keeps cmd.exe and its conhost alive after Claude exits. Sessions started from pc-manager's scheduled tasks live in session 0, whose non-interactive desktop heap is small; 92 leftover `cmd /k` consoles were there at 00:4x, about 80 of them with no Claude left inside. Now `cmd /c`, so the console closes with the session. 378 tests pass.
+
+## 2026-12-10: v2.0.28, a refused graceful-stop check cron
+
+inochi-no-michikyo, 2026-12-10 00:59: during a graceful stop, the one recurring "has the running job finished?" cron the graceful-stop procedure keeps was refused by the auto-mode classifier (Destructive or Unwanted Actions), so the procedure and the check disagreed. The procedure now says the check cron's prompt names what it is, and that a refused one is not retried or routed around: the check goes into `handoff.md` (what is running, how to tell it finished, what to do with the result), the stop reply names the job, and the next session does the check. 378 tests pass.
