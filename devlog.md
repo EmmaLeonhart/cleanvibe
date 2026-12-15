@@ -2993,3 +2993,9 @@ pc-manager (Emma: "it's a big issue"): since about midday 2026-12-04 no new cons
 ## 2026-12-10: v2.0.28, a refused graceful-stop check cron
 
 inochi-no-michikyo, 2026-12-10 00:59: during a graceful stop, the one recurring "has the running job finished?" cron the graceful-stop procedure keeps was refused by the auto-mode classifier (Destructive or Unwanted Actions), so the procedure and the check disagreed. The procedure now says the check cron's prompt names what it is, and that a refused one is not retried or routed around: the check goes into `handoff.md` (what is running, how to tell it finished, what to do with the result), the stop reply names the job, and the next session does the check. 378 tests pass.
+
+## 2026-12-15: v2.0.29, presence.py counts the session being started
+
+Bug report (reparenting-yourself via pc-manager, 2026-12-14 15:46): presence.py said Emma was "not in the chat (last message 2026-12-13 18:17)" at the start of a session whose opening message was hers. It read only `sessions/*.jsonl`, which the Stop hook writes after the first turn, so the session being started was never in it. Emma: "It is never accurate."
+
+The fix, of the two suggested (count the opening message, or report "in the chat" for a session's first 30 minutes), is the first, done at the source: presence.py now also reads Claude Code's live transcripts for the project (`$CLAUDE_CONFIG_DIR` or `~/.claude`, `projects/<project path with non-alphanumerics as '-'>/*.jsonl`, changed in the last 24 hours), and the first non-meta user entry of every session counts as the user's whatever it says, a launcher or relay prompt included: "a session only starts because I have turned it on" (Emma, 2026-12-14). With that, the 30-minute chat window starts at the session's opening, so the second suggestion follows without a separate clock. Two new tests; the tests point `CLAUDE_CONFIG_DIR` at a temp folder so they never read the real transcripts. 380 tests pass.

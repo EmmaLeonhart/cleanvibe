@@ -5239,7 +5239,13 @@ CleanVibe manages the user's presence, not only a queue (Emma, 2026-11-28:
 decide what a session may do:
 
   chat      the user wrote in this project within the last CHAT_MINUTES:
-            only talk with them (no write-ups, lookups or commits).
+            only talk with them (no write-ups, lookups or commits). Read
+            from the saved sessions/*.jsonl and from Claude Code's live
+            transcripts, so the current session counts before it is saved
+            (2026-12-14: a session reported "not in the chat" while Emma
+            was writing to it). A session's opening message counts as
+            theirs, whoever's launcher sent it: "a session only starts
+            because I have turned it on" (Emma, 2026-12-14).
   location  home or away, from a log of home-enter/home-exit lines, if the
             project names one in .cleanvibe.json ("location_log") or the
             machine does (~/.cleanvibe/config.json, `cleanvibe config
@@ -5292,20 +5298,56 @@ def _when(value):
     return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
 
 
+LIVE_HOURS = 24
+
+
+def _live_transcripts(root):
+    """Claude Code's own transcripts for this project, changed in LIVE_HOURS.
+
+    The Stop hook copies a session into sessions/ only after its first
+    turn, so the session being started is missing there; Claude Code
+    writes its transcript as it goes, under projects/<project path with
+    every other character than a letter or digit made '-'>.
+    """
+    import os
+    import re
+    import time
+    base = os.environ.get("CLAUDE_CONFIG_DIR")
+    base = Path(base) if base else Path.home() / ".claude"
+    folder = base / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(root.resolve()))
+    cutoff = time.time() - LIVE_HOURS * 3600
+    try:
+        return [p for p in folder.glob("*.jsonl") if p.stat().st_mtime >= cutoff]
+    except OSError:
+        return []
+
+
 def last_message(root=ROOT):
-    """Time of the user's last own message in sessions/*.jsonl, or None."""
+    """Time of the user's last own message, or None.
+
+    Reads the saved sessions/*.jsonl and the live transcripts. The first
+    user entry of each session counts whatever it says (the session start).
+    """
     last = None
-    for log in sorted((root / "sessions").glob("*.jsonl")):
+    logs = sorted((root / "sessions").glob("*.jsonl")) + _live_transcripts(root)
+    for log in logs:
         try:
             lines = log.read_text(encoding="utf-8").splitlines()
         except (OSError, UnicodeDecodeError):
             continue
+        opening = True
         for line in lines:
             try:
                 entry = json.loads(line)
             except ValueError:
                 continue
             if not isinstance(entry, dict) or entry.get("type") != "user":
+                continue
+            if opening and not entry.get("isMeta"):
+                opening = False
+                when = _when(entry.get("timestamp"))
+                if when and (last is None or when > last):
+                    last = when
                 continue
             text = _blocks_text((entry.get("message") or {}).get("content")).strip()
             # A turn can carry queued cron prompts and the user's own message

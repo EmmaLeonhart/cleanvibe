@@ -37,6 +37,9 @@ class PresenceTests(unittest.TestCase):
         self.home = self.root / "cv-home"
         self._old_home = os.environ.get("CLEANVIBE_HOME")
         os.environ["CLEANVIBE_HOME"] = str(self.home)
+        # Never read the real live transcripts (~/.claude/projects).
+        self._old_cfg = os.environ.get("CLAUDE_CONFIG_DIR")
+        os.environ["CLAUDE_CONFIG_DIR"] = str(self.root / "claude-home")
         self.mod = load(self.root)
         self.now = datetime(2026, 11, 28, 23, 0, tzinfo=timezone.utc)
 
@@ -45,6 +48,10 @@ class PresenceTests(unittest.TestCase):
             os.environ.pop("CLEANVIBE_HOME", None)
         else:
             os.environ["CLEANVIBE_HOME"] = self._old_home
+        if self._old_cfg is None:
+            os.environ.pop("CLAUDE_CONFIG_DIR", None)
+        else:
+            os.environ["CLAUDE_CONFIG_DIR"] = self._old_cfg
         self.tmp.cleanup()
 
     def write_session(self, *lines):
@@ -95,6 +102,32 @@ class PresenceTests(unittest.TestCase):
         p = self.mod.presence(self.root, self.now)
         self.assertFalse(p["in_chat"])
         self.assertEqual(p["minutes_since_message"], 50)
+
+    def write_live(self, *lines):
+        import re
+        folder = (self.root / "claude-home" / "projects"
+                  / re.sub(r"[^A-Za-z0-9]", "-", str(self.root.resolve())))
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "live.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def test_live_transcript_counts_before_it_is_saved(self):
+        # 2026-12-14 15:46: the opening message was the user's, but the
+        # session was not yet in sessions/, so it said "not in the chat".
+        self.write_session(user("Yes", self.now - timedelta(minutes=50)))
+        self.write_live(user("Look at the queue", self.now - timedelta(minutes=1)))
+        p = self.mod.presence(self.root, self.now)
+        self.assertTrue(p["in_chat"])
+        self.assertEqual(p["minutes_since_message"], 1)
+
+    def test_opening_message_counts_whoever_sent_it(self):
+        # "a session only starts because I have turned it on" (2026-12-14)
+        self.write_live(
+            user("Another Claude session sent a message:\n<cross-session-message>", self.now - timedelta(minutes=3)),
+            user("[cleanvibe cron] Commit and push", self.now - timedelta(minutes=1)),
+        )
+        p = self.mod.presence(self.root, self.now)
+        self.assertTrue(p["in_chat"])
+        self.assertEqual(p["minutes_since_message"], 3)
 
     def test_no_messages(self):
         p = self.mod.presence(self.root, self.now)
