@@ -28,6 +28,11 @@ def user(text, when, **extra):
     return json.dumps(entry)
 
 
+def asst(when, text="done"):
+    return json.dumps({"type": "assistant", "timestamp": when.isoformat().replace("+00:00", "Z"),
+                       "message": {"role": "assistant", "content": [{"type": "text", "text": text}]}})
+
+
 class PresenceTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -128,6 +133,69 @@ class PresenceTests(unittest.TestCase):
         p = self.mod.presence(self.root, self.now)
         self.assertTrue(p["in_chat"])
         self.assertEqual(p["minutes_since_message"], 3)
+
+    # Emma, 2026-12-10: in the chat from the moment she writes, while she
+    # keeps answering; gone once the latest reply waits past her usual gap.
+    def test_unanswered_reply_past_the_limit_means_left(self):
+        self.write_session(
+            user("Yes", self.now - timedelta(minutes=40)),
+            asst(self.now - timedelta(minutes=39)),
+        )
+        p = self.mod.presence(self.root, self.now)
+        self.assertFalse(p["in_chat"])
+        self.assertEqual(p["minutes_since_reply"], 39)
+        self.assertEqual(p["reply_limit"], self.mod.REPLY_DEFAULT)
+
+    def test_long_conversation_stays_in_chat_past_thirty_minutes(self):
+        # The session worked on her message for 45 minutes and replied
+        # 5 minutes ago: she is still in, though she wrote 50 minutes ago.
+        self.write_session(
+            user("Build it", self.now - timedelta(minutes=50)),
+            asst(self.now - timedelta(minutes=30)),
+            asst(self.now - timedelta(minutes=5)),
+        )
+        p = self.mod.presence(self.root, self.now)
+        self.assertTrue(p["in_chat"])
+        self.assertIn("replied to 5 min ago", self.mod.line(p))
+
+    def test_cron_tick_replies_do_not_keep_her_in(self):
+        self.write_session(
+            user("Yes", self.now - timedelta(minutes=40)),
+            asst(self.now - timedelta(minutes=39)),
+            user("[cleanvibe cron] Commit and push", self.now - timedelta(minutes=3)),
+            asst(self.now - timedelta(minutes=1)),
+        )
+        p = self.mod.presence(self.root, self.now)
+        self.assertFalse(p["in_chat"])
+        self.assertEqual(p["minutes_since_reply"], 39)
+
+    def test_home_exit_after_her_message_ends_it(self):
+        self.write_session(
+            user("Yes", self.now - timedelta(minutes=5)),
+            asst(self.now - timedelta(minutes=4)),
+        )
+        log = self.root / "where.log"
+        log.write_text((self.now - timedelta(minutes=2)).isoformat() + " home-exit\n", encoding="utf-8")
+        (self.root / ".cleanvibe.json").write_text(json.dumps({"location_log": str(log)}), encoding="utf-8")
+        p = self.mod.presence(self.root, self.now)
+        self.assertFalse(p["in_chat"])
+        self.assertIn("left home", self.mod.line(p))
+
+    def test_limit_comes_from_her_own_reply_gaps(self):
+        lines = []
+        t = self.now - timedelta(days=1)
+        for i in range(40):
+            lines.append(user("first" if i == 0 else "ok", t))
+            t += timedelta(minutes=1)
+            lines.append(asst(t))
+            t += timedelta(minutes=14 if i % 10 == 9 else 2)
+        self.write_session(*lines)
+        _, _, gaps = self.mod.scan(self.root)
+        self.assertEqual(len(gaps), 39)
+        self.assertEqual(self.mod.reply_limit(gaps), 14)
+        self.assertEqual(self.mod.reply_limit([1.0] * 50), self.mod.REPLY_FLOOR)
+        self.assertEqual(self.mod.reply_limit([90.0] * 50), self.mod.REPLY_CEILING)
+        self.assertEqual(self.mod.reply_limit([1.0] * 5), self.mod.REPLY_DEFAULT)
 
     def test_no_messages(self):
         p = self.mod.presence(self.root, self.now)

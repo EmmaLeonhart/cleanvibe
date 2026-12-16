@@ -3512,8 +3512,9 @@ every loop tick, and say what it shows (home or away and since when, in the
 chat or not) before anything else (Emma, 2026-12-04: "every single session
 [...] is supposed to check my whereabouts as its first thing"). Their
 attention has two sides:
-**engaged** (in the chat with this agent; presence.py says "in the chat",
-they wrote in the last 30 minutes) or not, and **able to authenticate**
+**engaged** (in the chat with this agent; presence.py says "in the chat":
+they wrote, and the session's latest reply has not yet waited longer than
+their usual reply gap) or not, and **able to authenticate**
 (home, at the machine; from the `location_log` the project or the machine
 names, `cleanvibe config location_log PATH`) or not.
 Engagement is "the least renewable resource, the most easy to squander"
@@ -5238,8 +5239,17 @@ CleanVibe manages the user's presence, not only a queue (Emma, 2026-11-28:
 "It's about managing the resources of my presence or absence"). Two things
 decide what a session may do:
 
-  chat      the user wrote in this project within the last CHAT_MINUTES:
-            only talk with them (no write-ups, lookups or commits). Read
+  chat      the user is in the chat from the moment they write, and stays
+            in while they keep answering the session's replies; they have
+            left once the session's latest reply to them has gone
+            unanswered for longer than their usual reply gap (the 95th
+            percentile of their own gaps in this project, kept between
+            REPLY_FLOOR and REPLY_CEILING minutes), or at once on a
+            home-exit (Emma, 2026-12-10: a fixed 30 minutes silenced a
+            session for half an hour after one "yes", and counted a
+            31-minute pause in a long conversation as leaving). While
+            in the chat: only talk with them (no write-ups, lookups or
+            commits). Read
             from the saved sessions/*.jsonl and from Claude Code's live
             transcripts, so the current session counts before it is saved
             (2026-12-14: a session reported "not in the chat" while Emma
@@ -5263,7 +5273,23 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CHAT_MINUTES = 30
+# Measured on 2026-12-16 from 11,374 of Emma's replies in 796 saved
+# sessions: median 1.1 min, 89% within 10, 95.5% within 20, 98% within 30.
+# Twice the median (2 min) would call her gone while half her replies are
+# still coming, so the limit is the 95th percentile, floored and capped.
+REPLY_FLOOR = 10
+REPLY_CEILING = 30
+REPLY_DEFAULT = 20   # until a project holds MIN_GAPS of their replies
+MIN_GAPS = 30
+# Prompts that start someone else's turn: the session's replies after one
+# of these are not replies to the user.
+_TURN_STARTS = (
+    "[cleanvibe",
+    "[pause check]",
+    "Another Claude session sent a message",
+    "<task-notification",
+    "<scheduled-task",
+)
 _NOT_USER = (
     "[cleanvibe",
     "[pause check]",
@@ -5322,13 +5348,17 @@ def _live_transcripts(root):
         return []
 
 
-def last_message(root=ROOT):
-    """Time of the user's last own message, or None.
+def scan(root=ROOT):
+    """(last own message, the session's latest reply to it, reply gaps).
 
     Reads the saved sessions/*.jsonl and the live transcripts. The first
     user entry of each session counts whatever it says (the session start).
+    The reply is the newest assistant entry after that message, before a
+    prompt that starts someone else's turn (a cron, another session).
+    A gap is minutes from the session's last entry to the user's answer.
     """
-    last = None
+    last = reply = None
+    gaps = []
     logs = sorted((root / "sessions").glob("*.jsonl")) + _live_transcripts(root)
     for log in logs:
         try:
@@ -5336,32 +5366,63 @@ def last_message(root=ROOT):
         except (OSError, UnicodeDecodeError):
             continue
         opening = True
+        mine = mine_reply = prev = None
+        listening = False
         for line in lines:
             try:
                 entry = json.loads(line)
             except ValueError:
                 continue
-            if not isinstance(entry, dict) or entry.get("type") != "user":
-                continue
-            if opening and not entry.get("isMeta"):
-                opening = False
-                when = _when(entry.get("timestamp"))
-                if when and (last is None or when > last):
-                    last = when
-                continue
-            text = _blocks_text((entry.get("message") or {}).get("content")).strip()
-            # A turn can carry queued cron prompts and the user's own message
-            # together (2026-11-28 20:14), and the whole entry is then marked
-            # isMeta. So meta entries count only when they start with a cron
-            # prompt, and only for what is left once those lines are dropped.
-            if entry.get("isMeta") and not text.startswith("[cleanvibe"):
-                continue
-            if not _own_text(text):
+            if not isinstance(entry, dict):
                 continue
             when = _when(entry.get("timestamp"))
-            if when and (last is None or when > last):
-                last = when
-    return last
+            if entry.get("type") == "assistant":
+                if when:
+                    prev = when
+                    if listening:
+                        mine_reply = when
+                continue
+            if entry.get("type") != "user":
+                continue
+            first = opening and not entry.get("isMeta")
+            if first:
+                opening = False
+            else:
+                text = _blocks_text((entry.get("message") or {}).get("content")).strip()
+                if text.startswith(_TURN_STARTS) and not _own_text(text):
+                    listening = False
+                # A turn can carry queued cron prompts and the user's own
+                # message together (2026-11-28 20:14), and the whole entry is
+                # then marked isMeta. So meta entries count only when they
+                # start with a cron prompt, and only for what is left once
+                # those lines are dropped.
+                if entry.get("isMeta") and not text.startswith("[cleanvibe"):
+                    continue
+                if not _own_text(text):
+                    continue
+            if when is None:
+                continue
+            if prev is not None and not first:
+                gaps.append((when - prev).total_seconds() / 60)
+            prev = None
+            mine, mine_reply, listening = when, None, True
+        if mine and (last is None or mine > last):
+            last, reply = mine, mine_reply
+    return last, reply, gaps
+
+
+def last_message(root=ROOT):
+    """Time of the user's last own message, or None."""
+    return scan(root)[0]
+
+
+def reply_limit(gaps):
+    """Minutes a reply may go unanswered before the user counts as gone."""
+    if len(gaps) < MIN_GAPS:
+        return REPLY_DEFAULT
+    ordered = sorted(gaps)
+    p95 = ordered[min(len(ordered) - 1, int(0.95 * len(ordered)))]
+    return int(min(REPLY_CEILING, max(REPLY_FLOOR, round(p95))))
 
 
 def _location_log(root):
@@ -5397,13 +5458,21 @@ def location(root=ROOT):
 
 def presence(root=ROOT, now=None):
     now = now or datetime.now(timezone.utc)
-    last = last_message(root)
+    last, reply, gaps = scan(root)
+    limit = reply_limit(gaps)
     minutes = None if last is None else int((now - last).total_seconds() // 60)
+    # Waiting since the session's latest reply to them, or since their own
+    # message while the session has not answered yet.
+    waiting = None if last is None else int((now - (reply or last)).total_seconds() // 60)
     where, since = location(root)
+    left_home = where == "away" and since is not None and last is not None and since > last
     return {
-        "in_chat": minutes is not None and minutes < CHAT_MINUTES,
+        "in_chat": waiting is not None and waiting < limit and not left_home,
         "last_message": last.astimezone().strftime("%Y-%m-%d %H:%M") if last else None,
         "minutes_since_message": minutes,
+        "minutes_since_reply": None if reply is None else int((now - reply).total_seconds() // 60),
+        "reply_limit": limit,
+        "left_home": left_home,
         "location": where,
         "location_since": since.astimezone().strftime("%Y-%m-%d %H:%M") if since else None,
     }
@@ -5413,13 +5482,16 @@ def line(p):
     where = p["location"]
     loc = f"{where} since {p['location_since']}" if p["location_since"] else f"location {where}"
     if p["last_message"] is None:
-        chat = "not in the chat (no message yet)"
-    elif p["in_chat"]:
-        chat = (f"in the chat (last message {p['last_message']}, "
-                f"{p['minutes_since_message']} min ago): only talk with them")
-    else:
-        chat = f"not in the chat (last message {p['last_message']}, {p['minutes_since_message']} min ago)"
-    return f"{loc}; {chat}"
+        return f"{loc}; not in the chat (no message yet)"
+    said = f"last message {p['last_message']}, {p['minutes_since_message']} min ago"
+    if p["minutes_since_reply"] is not None:
+        said += f"; replied to {p['minutes_since_reply']} min ago"
+    said += f"; they answer within {p['reply_limit']} min"
+    if p["in_chat"]:
+        return f"{loc}; in the chat ({said}): only talk with them"
+    if p["left_home"]:
+        return f"{loc}; not in the chat ({said}; left home since)"
+    return f"{loc}; not in the chat ({said})"
 
 
 def main(argv):
