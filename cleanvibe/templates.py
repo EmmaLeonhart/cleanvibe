@@ -3565,7 +3565,12 @@ attention: never guess their details, accounts or judgement.
   2026-12-04: "having them in the notes is counterproductive").
 - **Search before you say you don't know something about the user**: the
   places their global instructions name, their other projects, accounts open
-  in the browser. Only then is it theirs to supply.
+  in the browser. Only then is it theirs to supply. **Facts, never
+  credentials:** don't look for a key, token or login on the machine
+  (config folders such as `~/.cloudflared`, environment variables,
+  credential stores); it is refused, and rightly (inochi-no-michikyo,
+  2026-12-11). An account the work needs is used where the user signed in
+  (the browser), or asked for through the needs file.
 - **Work runs with the work loop on.** Starting work, or after answering any
   message, check `CronList` and start the loop if it is missing.
 - **Don't message stopped sessions, and never message every session**; write

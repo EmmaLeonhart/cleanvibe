@@ -62,6 +62,14 @@ class TestSkills(unittest.TestCase):
         self.assertIn("browser's User-Agent", skills.SKILLS["browser-persistence"])
         self.assertIn("Never a browser's User-Agent", templates.v2_rules_md())
 
+    def test_search_for_facts_never_credentials(self):
+        # inochi-no-michikyo, 2026-12-11: listing ~/.cloudflared and env vars
+        # for an existing credential was rightly refused.
+        from cleanvibe import templates
+        rules = templates.v2_rules_md()
+        self.assertIn("Facts, never", rules)
+        self.assertIn("credential stores", rules)
+
     def test_claude_md_points_at_browser_persistence(self):
         from cleanvibe import templates
         self.assertIn("browser-persistence", templates.SKILLS_POINTER)

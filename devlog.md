@@ -3013,3 +3013,7 @@ inochi-no-michikyo, 2026-12-10 21:41: the auto-mode classifier refused `python .
 ## 2026-12-16: v2.0.32, never a script dressed as a browser
 
 inochi-no-michikyo, 2026-12-11 12:4x: after a plain fetch of a public Reddit post's `.json` was served a non-JSON page, a second curl with a browser User-Agent was refused by the classifier as Unauthorized Access. The check was right: dressing a script as a browser to get past a site's answer is getting around the site, not using it. inochi did not retry. The shipped rules' User-Agent line now says never a browser's User-Agent, and browser-persistence says to open the page in Claude in Chrome instead, and, if Chrome isn't connected, to make it a step for the user, never a disguised fetch. One new test; 386 tests pass.
+
+## 2026-12-16: v2.0.33, search for facts, never credentials
+
+inochi-no-michikyo, 2026-12-11 18:2x: for a Cloudflare nameservers item, a read-only shell command listed `~/.cloudflared` and filtered environment variables for "cloudflare" to see whether a credential already existed; the classifier refused it as Unauthorized Access. The check was right, and the shipped rule "Search before you say you don't know something about the user" plausibly invited it. That rule now says: facts, never credentials; don't look for a key, token or login on the machine (config folders, environment variables, credential stores); an account the work needs is used where the user signed in (the browser) or asked for through the needs file. One new test; 387 tests pass.
