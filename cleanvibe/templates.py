@@ -4118,8 +4118,15 @@ def release_notice(root):
             how = "run `python .claude/scripts/cleanvibe_upgrade.py`"
         else:
             how = "run `python -m pip install -U cleanvibe`, then `cleanvibe refresh`"
-        print(f"[cleanvibe] cleanvibe {latest} is out (installed: {have}). This tick, "
-              f"{how} and commit what it changed.")
+        # inochi-no-michikyo, 2026-12-10 21:41: the classifier refused the
+        # upgrade, chained with `git status`, as an unasked-for action. The
+        # notice says whose rule it is and asks for one plain command.
+        print(f"[cleanvibe] cleanvibe {latest} is out (installed: {have}). The user asked "
+              f"for new releases to be picked up by themselves (Emma, 2026-11-21: "
+              f"\"there's always going to be an update\"). This tick, {how} as one plain "
+              f"command on its own (checks such as git status are separate calls), then "
+              f"commit what it changed. If it is refused, do not retry it another way: "
+              f"record the exact command in the needs file for the user to run.")
 
 
 if __name__ == "__main__":

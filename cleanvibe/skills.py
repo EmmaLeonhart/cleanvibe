@@ -306,7 +306,10 @@ This repo's `.claude/skills/` were vendored by **cleanvibe**. cleanvibe ships ne
 when PyPI has a newer cleanvibe than the installed one. That tick, run
 `python .claude/scripts/cleanvibe_upgrade.py`: it upgrades the installed cleanvibe (one session at a
 time, under a lock) and then runs `cleanvibe refresh` on this project. Commit what changed, naming
-the version. The weekly check below still runs for everything else.
+the version. Run it as one plain command on its own, with any check as a separate call; it is
+the user's standing rule (Emma, 2026-11-21: "there's always going to be an update"). If the
+permission check refuses it, don't retry it another way: put the exact command in the needs
+file. The weekly check below still runs for everything else.
 
 0. **First, `cleanvibe refresh`**, if the installed cleanvibe has it (`cleanvibe refresh --help` succeeds). It rewrites every file cleanvibe ships from the installed version (the skills, `.claude/cleanvibe/RULES.md` if CLAUDE.md imports it, the hooks and the intake script) and adds cleanvibe's hook entries to `.claude/settings.json`. It never touches CLAUDE.md or the project's own files. Run it with `--dry-run` first to see what will change, then without. If CLAUDE.md does not yet import `.claude/cleanvibe/RULES.md` (a project from before the split), run `cleanvibe refresh --migrate` once: it moves the shipped rule sections out of CLAUDE.md into RULES.md, keeps every section of the project's own, keeps the old file at `.claude/cleanvibe/CLAUDE.pre-split.md`, and prints CHECK for any rule section that was edited locally. Put such an edit back under "This project's own rules" in CLAUDE.md. Then the date (step 4) and commit. If the command doesn't exist, do steps 1-4 by hand.
 1. **Fetch the current skill index** — `WebFetch https://cleanvibe.emmaleonhart.com/updates.md`. This is the canonical, hand-maintained page describing every skill cleanvibe ships, keyed by the cleanvibe version that introduced or revised it.

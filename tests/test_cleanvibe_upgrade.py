@@ -122,6 +122,10 @@ class TestHookNotice(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn(f"cleanvibe {latest} is out (installed: {INSTALLED})", result.stdout)
         self.assertIn("cleanvibe_upgrade.py", result.stdout)
+        # inochi-no-michikyo, 2026-12-10: refused when it read as unasked-for.
+        self.assertIn("The user asked for new releases", result.stdout)
+        self.assertIn("one plain command", result.stdout)
+        self.assertIn("needs file", result.stdout)
 
     def test_no_notice_when_current_and_the_answer_is_cached(self):
         proj = _new()
