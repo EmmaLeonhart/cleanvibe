@@ -3591,7 +3591,9 @@ attention: never guess their details, accounts or judgement.
   it to get past a privacy check; read such files with the Grep and Read
   tools instead. With no address set, a User-Agent like
   `<project>-<purpose>/1.0`, and never another of the user's emails, their
-  name or account.
+  name or account. Never a browser's User-Agent: a script dressed as a
+  browser to get past a site's answer is refused, and rightly
+  (inochi-no-michikyo, 2026-12-11); open the page in Claude in Chrome.
 - **Commit everything worth keeping, regularly**, saying what and why; once
   the repo is on GitHub (*Publishing* and *Repository name* in CLAUDE.md),
   push every commit.

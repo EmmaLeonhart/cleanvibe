@@ -55,6 +55,13 @@ class TestSkills(unittest.TestCase):
                        "solve bot checks"):
             self.assertIn(phrase, body)
 
+    def test_no_script_dressed_as_a_browser(self):
+        # inochi-no-michikyo, 2026-12-11: a curl with a browser User-Agent,
+        # after the plain fetch was refused by the site, was rightly refused.
+        from cleanvibe import templates
+        self.assertIn("browser's User-Agent", skills.SKILLS["browser-persistence"])
+        self.assertIn("Never a browser's User-Agent", templates.v2_rules_md())
+
     def test_claude_md_points_at_browser_persistence(self):
         from cleanvibe import templates
         self.assertIn("browser-persistence", templates.SKILLS_POINTER)

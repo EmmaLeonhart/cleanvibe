@@ -9,7 +9,7 @@ Claude in Chrome exists for pages that were not built for agents: logins, lazy l
 
 This narrows Claude Code's general browser guidance ("stop and ask after 2-3 failing attempts"); it does not replace it.
 
-- **Use the browser.** When curl, an API or a script fails on a page (403, empty body, JavaScript-only content, a login wall), open it in Chrome before reporting failure or waiting for the user. Don't wait for the user to download something you can fetch there.
+- **Use the browser.** When curl, an API or a script fails on a page (403, empty body, JavaScript-only content, a login wall), open it in Chrome before reporting failure or waiting for the user. Don't wait for the user to download something you can fetch there. Never retry the script with a browser's User-Agent or headers instead: that is getting past the site, not using it, and the permission check refuses it (inochi-no-michikyo, 2026-12-11). If Chrome isn't connected, it is a step for the user (the needs file), not a disguised fetch.
 - **"2-3 attempts" means 2-3 identical attempts.** Before stopping, try *different* approaches: wait and reload; take a screenshot to see what is really there; scroll; use find/click instead of reading page text; run JavaScript on the page; paste instead of drag; open it in a new tab. A first "Permission denied", timeout or blank page is retryable: try again before concluding anything about permissions.
 - **Don't skip a site without trying it.** "It probably needs a sign-in" is not a result. Open it and see. The user is usually already logged in.
 - **Read the whole page.** Scroll to the end (lazy-loaded lists keep growing) before saying what a page does or doesn't contain.
