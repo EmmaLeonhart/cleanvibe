@@ -3629,6 +3629,13 @@ attention: never guess their details, accounts or judgement.
 - **What only the user can do goes in the needs file**
   (`python .claude/scripts/needs.py add`, the `needs-user` skill), recorded
   when you plan the queue. Never just write "waiting" and stop.
+- **A conversational item is talked through with the user, not done
+  alone** (Emma, 2026-12-17: "It's a systematic review, but it's a
+  conversational item"). Record it with `needs.py add --kind
+  conversation`. The loop may prepare for it (gather, read, draft) as
+  ordinary queue work, but the conclusions, and any rule that comes out of
+  it, wait for the conversation. Raise it when they are engaged and not in
+  flow, one item at a time; only that conversation marks it done.
 - **"Pin this" means it matters**: write it into `INTENT.md` at once, in
   their words, with the date.
 - **The user's repeated terms name real things** ("the pipeline", "the
@@ -4742,14 +4749,17 @@ if __name__ == "__main__":
 NEEDS_PY = r'''"""Add, list and update records in a project's needs file (NEEDS-USER.md).
 
 One record per thing only the user can do (kind, do, blocks, where, raised,
-status); see the needs-user skill. Sessions use this tool instead of
+status); see the needs-user skill. A record of kind "conversation" is an item
+to talk through with the user, not to finish alone: it always needs their
+attention, and only that conversation closes it. Sessions use this tool instead of
 hand-editing the file, so every record stays parseable by whatever collects
 them (a PC manager). The file sits at the project root; its name comes from
 "needs_file" in .cleanvibe.json, default NEEDS-USER.md. Written by cleanvibe
 and replaced by `cleanvibe refresh`.
 
     python .claude/scripts/needs.py add --title T --kind action --needs body --do D --blocks B --where W [--default X] [--file F]
-    python .claude/scripts/needs.py list [--status open|reported|hold|done|active] [--file F]
+    python .claude/scripts/needs.py add --title T --kind conversation --do D --blocks B --where W [--file F]
+    python .claude/scripts/needs.py list [--status open|reported|hold|done|active] [--kind K] [--file F]
     python .claude/scripts/needs.py set-status NE-3 "reported" [--file F]
     python .claude/scripts/needs.py check [--file F]
 
@@ -4782,7 +4792,7 @@ DEFAULT_FILE = str(PROJECT_ROOT / _needs_file_name())
 HEADER = "# Needs you\n"
 REQUIRED = ["kind", "do", "blocks", "where", "raised", "status"]
 OPTIONAL = ["needs", "default", "notes"]
-KINDS = {"action", "decision", "report"}
+KINDS = {"action", "decision", "report", "conversation"}
 # What it needs from the user: their body (at the computer, somewhere physical)
 # or their attention (a decision, a yes, their details). Unsure means attention.
 NEEDS = {"body", "attention"}
@@ -4828,7 +4838,7 @@ def validate(rec: Record) -> None:
     if unknown:
         raise RecordError(f"{rec.id}: unknown field(s): {', '.join(unknown)}")
     if rec.fields["kind"] not in KINDS:
-        raise RecordError(f"{rec.id}: kind must be action, decision or report, not {rec.fields['kind']!r}")
+        raise RecordError(f"{rec.id}: kind must be action, decision, report or conversation, not {rec.fields['kind']!r}")
     if not re.fullmatch(DATE, rec.fields["raised"]):
         raise RecordError(f"{rec.id}: raised must be YYYY-MM-DD, not {rec.fields['raised']!r}")
     if not STATUS_RE.match(rec.fields["status"]):
@@ -4837,6 +4847,8 @@ def validate(rec: Record) -> None:
         raise RecordError(f"{rec.id}: a decision needs a default")
     if "needs" in rec.fields and rec.fields["needs"] not in NEEDS:
         raise RecordError(f"{rec.id}: needs must be body or attention, not {rec.fields['needs']!r}")
+    if rec.fields["kind"] == "conversation" and rec.fields.get("needs") != "attention":
+        raise RecordError(f"{rec.id}: a conversation needs attention (the user in the chat)")
 
 
 def parse(text: str) -> list[Record]:
@@ -4899,6 +4911,8 @@ def add(path: Path, *, title: str, kind: str, do: str, blocks: str, where: str,
     number = max((r.number for r in records), default=0) + 1
     fields = {"kind": kind, "do": do, "blocks": blocks, "where": where,
               "raised": (today or dt.date.today()).isoformat(), "status": "open"}
+    if kind == "conversation" and not needs:
+        needs = "attention"
     if needs:
         fields["needs"] = needs
     if default:
@@ -4928,8 +4942,10 @@ def set_status(path: Path, record_id: str, status: str) -> Record:
     raise RecordError(f"no record {record_id}")
 
 
-def select(records: list[Record], status: str | None) -> list[Record]:
-    """Filter by status word; 'active' means everything not done."""
+def select(records: list[Record], status: str | None, kind: str | None = None) -> list[Record]:
+    """Filter by status word ('active' means everything not done) and kind."""
+    if kind is not None:
+        records = [r for r in records if r.fields.get("kind") == kind]
     if status is None:
         return records
     if status == "active":
@@ -4948,14 +4964,16 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--do", required=True)
     a.add_argument("--blocks", required=True)
     a.add_argument("--where", required=True)
-    a.add_argument("--needs", required=True, choices=sorted(NEEDS),
+    a.add_argument("--needs", choices=sorted(NEEDS),
                    help="body: they must be at the computer or somewhere physical; "
-                        "attention: a decision or answer from anywhere (unsure: attention)")
+                        "attention: a decision or answer from anywhere (unsure: attention). "
+                        "Required, except for a conversation, which is always attention")
     a.add_argument("--default")
     a.add_argument("--notes")
 
     ls = sub.add_parser("list")
     ls.add_argument("--status", choices=["open", "reported", "hold", "done", "active"])
+    ls.add_argument("--kind", choices=sorted(KINDS))
 
     s = sub.add_parser("set-status")
     s.add_argument("id")
@@ -4967,12 +4985,14 @@ def main(argv: list[str] | None = None) -> int:
     path = Path(args.file)
     try:
         if args.cmd == "add":
+            if args.needs is None and args.kind != "conversation":
+                raise RecordError("--needs is required (body or attention)")
             rec = add(path, title=args.title, kind=args.kind, do=args.do,
                       blocks=args.blocks, where=args.where, needs=args.needs,
                       default=args.default, notes=args.notes)
             print(f"added {rec.id}: {rec.title}")
         elif args.cmd == "list":
-            for rec in select(load(path), args.status):
+            for rec in select(load(path), args.status, args.kind):
                 print(f"{rec.id} [{rec.fields['status']}] {rec.title} ({rec.fields['where']})")
         elif args.cmd == "set-status":
             rec = set_status(path, args.id, args.status)

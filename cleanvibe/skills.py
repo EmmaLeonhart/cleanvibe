@@ -374,6 +374,17 @@ reads every project's file and keeps pushing them until each item is done.
     failing for hours, or a session gave up on a task. `do` says what happened
     and what they might want to do about it; `blocks` says "nothing" if
     nothing does.
+  - a **conversation**: an item to talk through with them rather than
+    finish alone (Emma, 2026-12-17: "It's a systematic review, but it's a
+    conversational item"). Their view of the subject is the point: what a
+    review means, what a rule should say, which way a project goes. It
+    always needs `attention` (the flag may be left out). `do` says what to
+    talk through and what you will have ready; `blocks` says what waits on
+    it. Preparation you can do alone (reading, gathering, a draft) goes in
+    `queue.md` as usual. The conclusions do not: write no rule and close no
+    record until the conversation has happened. Bring it up when they are
+    engaged and not in flow, one item at a time, and mark it done only
+    after you have talked it through.
 
 ## Record them up front, when you plan
 
@@ -390,6 +401,14 @@ that unblocks the most reaches them first.
 python .claude/scripts/needs.py add --kind action --needs body --title "Renew the domain" \\
   --do "Log in to the registrar and renew example.com for a year." \\
   --blocks "The site going live." --where "any device with a browser"
+```
+
+A conversation:
+
+```
+python .claude/scripts/needs.py add --kind conversation --title "Talk through the session review" \\
+  --do "Go over the review's findings together and decide what changes." \\
+  --blocks "Any rule the review leads to." --where "in the chat"
 ```
 
 - **needs**: `body` if they have to be at the computer or somewhere physical
