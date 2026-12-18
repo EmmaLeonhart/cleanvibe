@@ -4989,10 +4989,17 @@ def question_of(rec: Record) -> str:
     return rec.fields.get("question") or rec.fields["do"]
 
 
-def open_questions(records: list[Record]) -> list[Record]:
-    """Open and reported records, oldest first: the ones still to ask."""
-    waiting = [r for r in records if r.state in ("open", "reported")]
-    return sorted(waiting, key=lambda r: (r.fields["raised"], r.number))
+def open_questions(records: list[Record], today: dt.date | None = None) -> list[Record]:
+    """Records still to ask, oldest first: open, reported, or held until a
+    date that has passed (a hold ends on its date; it is not a resting place)."""
+    today_s = (today or dt.date.today()).isoformat()
+
+    def waiting(r: Record) -> bool:
+        if r.state in ("open", "reported"):
+            return True
+        return r.state == "hold" and r.fields["status"].split()[-1] <= today_s
+
+    return sorted((r for r in records if waiting(r)), key=lambda r: (r.fields["raised"], r.number))
 
 
 def main(argv: list[str] | None = None) -> int:

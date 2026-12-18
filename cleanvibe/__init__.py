@@ -1,3 +1,3 @@
 """cleanvibe - scaffold AI-assisted coding projects and launch Claude Code."""
 
-__version__ = "2.0.35"
+__version__ = "2.0.36"

@@ -96,6 +96,18 @@ class AskTests(unittest.TestCase):
         self.assertTrue(lines[2].startswith("Newer question?"))
         self.assertNotIn("Answered", out)
 
+    def test_ask_includes_holds_whose_date_has_passed(self):
+        n = self.needs
+        n.add(self.path, title="Held", kind="decision", needs="attention", default="x",
+              question="Held question?", do="d", blocks="b", where="w", today=dt.date(2026, 11, 21))
+        n.set_status(self.path, "NE-1", "hold until 2026-12-03")
+        n.add(self.path, title="Later", kind="decision", needs="attention", default="x",
+              question="Later question?", do="d", blocks="b", where="w", today=dt.date(2026, 11, 22))
+        n.set_status(self.path, "NE-2", "hold until 2999-01-01")
+        code, out, _ = self.run_cli("ask")
+        self.assertIn("Held question?", out)
+        self.assertNotIn("Later question?", out)
+
     def test_ask_with_nothing_waiting(self):
         code, out, _ = self.run_cli("ask")
         self.assertEqual(code, 0)
