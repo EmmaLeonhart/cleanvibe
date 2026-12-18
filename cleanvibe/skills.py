@@ -114,7 +114,14 @@ That's the whole loop. Each time it fires:
    normal, but the message still has to be **actionable**: what is waiting
    (needs-file records, open decisions, other sessions) and the one thing the
    user could do or decide to move it. Never a bare "nothing changed" or
-   "quiet tick".
+   "quiet tick". If a question waits on them, the tick ends by asking it:
+   run `python .claude/scripts/needs.py ask` and put the oldest question,
+   word for word, as one plain question, at every idle tick until they
+   answer. A label ("NE-6: four answers") is not a question.
+   **Why:** a research question sat six days as a list entry and a label
+   while she was home and chatting; asked plainly at every idle tick, it was
+   answered within minutes of her return, and she called the repeated
+   asking "good behavior" and "actually useful" (Emma, 2026-12-18).
    **Is it still worth it?** Before refilling from `todo.md` or the research
    questions, check when the user last wrote anything about this project
    (the newest user message in `sessions/`). If it was 7 or more days ago and
@@ -403,10 +410,21 @@ python .claude/scripts/needs.py add --kind action --needs body --title "Renew th
   --blocks "The site going live." --where "any device with a browser"
 ```
 
+A decision or anything else that needs their attention carries the exact
+question:
+
+```
+python .claude/scripts/needs.py add --kind decision --needs attention --title "Domain for the site" \\
+  --question "Should the site go on example.com or example.org?" \\
+  --do "Choose the domain; by default it goes on example.com." --default "example.com" \\
+  --blocks "The site going live." --where "anywhere"
+```
+
 A conversation:
 
 ```
 python .claude/scripts/needs.py add --kind conversation --title "Talk through the session review" \\
+  --question "Can we go over the session review's findings together now?" \\
   --do "Go over the review's findings together and decide what changes." \\
   --blocks "Any rule the review leads to." --where "in the chat"
 ```
@@ -416,6 +434,10 @@ python .claude/scripts/needs.py add --kind conversation --title "Talk through th
   they can answer from anywhere (a decision, a yes, their details). When
   unsure, `attention`: never guess their details, accounts or judgement.
 - **title**: a few words, in their terms, not the project's internals.
+- **question**: the exact words you will ask them, one plain question they
+  can answer from where they are. Required when it needs their attention
+  (decisions and conversations always do). Write it so that pasted alone,
+  with no label or context, it still makes sense.
 - **do**: exactly what to do, in one or two sentences, with the command, URL
   or name they need. For a decision: the question and what happens by
   default. One decision per record.
@@ -437,8 +459,13 @@ python .claude/scripts/needs.py add --kind conversation --title "Talk through th
 - **You write the dependencies, never the user.** Treat queue items as
   independent; where one truly can't start before another, add
   `needs: <start of that item>` to it yourself.
-- **Leave the pushing to whatever collects the records.** Don't repeat the
-  record in your own replies or status lines.
+- **Ask it; don't list it.** When they are in the chat (at session start,
+  at a natural pause) and at every idle tick, run `python
+  .claude/scripts/needs.py ask` and put the oldest question to them word
+  for word, as one plain question. Never a status line or a label in its
+  place ("NE-6: four answers" is not asking): that is how a question sat six
+  days unanswered while they were home (Emma, 2026-12-18). Ask it again
+  each time until they answer.
 - **When it's done**, run `python .claude/scripts/needs.py set-status NE-3
   "done YYYY-MM-DD"` (date from the clock) and pick the blocked work back up.
   If they must not hear about it before a date, set `"hold until YYYY-MM-DD"`.

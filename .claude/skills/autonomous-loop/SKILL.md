@@ -68,7 +68,14 @@ That's the whole loop. Each time it fires:
    normal, but the message still has to be **actionable**: what is waiting
    (needs-file records, open decisions, other sessions) and the one thing the
    user could do or decide to move it. Never a bare "nothing changed" or
-   "quiet tick".
+   "quiet tick". If a question waits on them, the tick ends by asking it:
+   run `python .claude/scripts/needs.py ask` and put the oldest question,
+   word for word, as one plain question, at every idle tick until they
+   answer. A label ("NE-6: four answers") is not a question.
+   **Why:** a research question sat six days as a list entry and a label
+   while she was home and chatting; asked plainly at every idle tick, it was
+   answered within minutes of her return, and she called the repeated
+   asking "good behavior" and "actually useful" (Emma, 2026-12-18).
    **Is it still worth it?** Before refilling from `todo.md` or the research
    questions, check when the user last wrote anything about this project
    (the newest user message in `sessions/`). If it was 7 or more days ago and

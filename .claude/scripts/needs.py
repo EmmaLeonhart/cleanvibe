@@ -9,11 +9,18 @@ them (a PC manager). The file sits at the project root; its name comes from
 "needs_file" in .cleanvibe.json, default NEEDS-USER.md. Written by cleanvibe
 and replaced by `cleanvibe refresh`.
 
-    python .claude/scripts/needs.py add --title T --kind action --needs body --do D --blocks B --where W [--default X] [--file F]
-    python .claude/scripts/needs.py add --title T --kind conversation --do D --blocks B --where W [--file F]
+    python .claude/scripts/needs.py add --title T --kind action --needs body --do D --blocks B --where W [--question Q] [--default X] [--file F]
+    python .claude/scripts/needs.py add --title T --kind decision --needs attention --question Q --do D --blocks B --where W --default X [--file F]
+    python .claude/scripts/needs.py add --title T --kind conversation --question Q --do D --blocks B --where W [--file F]
+    python .claude/scripts/needs.py ask [--file F]
     python .claude/scripts/needs.py list [--status open|reported|hold|done|active] [--kind K] [--file F]
     python .claude/scripts/needs.py set-status NE-3 "reported" [--file F]
     python .claude/scripts/needs.py check [--file F]
+
+`question` is the exact words to put to the user, a plain question they can
+answer. It is required when a record needs their attention, and `ask` prints
+every open question in full, oldest first: a label or a title is not a
+question, and listing one is not asking it.
 
 Exit codes: 0 ok; 2 error (nothing written).
 """
@@ -43,7 +50,7 @@ def _needs_file_name() -> str:
 DEFAULT_FILE = str(PROJECT_ROOT / _needs_file_name())
 HEADER = "# Needs you\n"
 REQUIRED = ["kind", "do", "blocks", "where", "raised", "status"]
-OPTIONAL = ["needs", "default", "notes"]
+OPTIONAL = ["needs", "question", "default", "notes"]
 KINDS = {"action", "decision", "report", "conversation"}
 # What it needs from the user: their body (at the computer, somewhere physical)
 # or their attention (a decision, a yes, their details). Unsure means attention.
@@ -158,7 +165,12 @@ def save(path: Path, records: list[Record]) -> None:
 
 def add(path: Path, *, title: str, kind: str, do: str, blocks: str, where: str,
         needs: str | None = None, default: str | None = None, notes: str | None = None,
-        today: dt.date | None = None) -> Record:
+        question: str | None = None, today: dt.date | None = None) -> Record:
+    if kind == "conversation" and not needs:
+        needs = "attention"
+    if needs == "attention" and not (question or "").strip():
+        raise RecordError("a record that needs their attention needs --question: "
+                          "the exact words to ask them")
     records = load(path)
     number = max((r.number for r in records), default=0) + 1
     fields = {"kind": kind, "do": do, "blocks": blocks, "where": where,
@@ -167,6 +179,8 @@ def add(path: Path, *, title: str, kind: str, do: str, blocks: str, where: str,
         needs = "attention"
     if needs:
         fields["needs"] = needs
+    if question:
+        fields["question"] = question.strip()
     if default:
         fields["default"] = default
     if notes:
@@ -205,6 +219,17 @@ def select(records: list[Record], status: str | None, kind: str | None = None) -
     return [r for r in records if r.state == status]
 
 
+def question_of(rec: Record) -> str:
+    """The words to put to the user: the record's question, else its do."""
+    return rec.fields.get("question") or rec.fields["do"]
+
+
+def open_questions(records: list[Record]) -> list[Record]:
+    """Open and reported records, oldest first: the ones still to ask."""
+    waiting = [r for r in records if r.state in ("open", "reported")]
+    return sorted(waiting, key=lambda r: (r.fields["raised"], r.number))
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--file", default=DEFAULT_FILE, help="path to the needs file")
@@ -220,8 +245,12 @@ def main(argv: list[str] | None = None) -> int:
                    help="body: they must be at the computer or somewhere physical; "
                         "attention: a decision or answer from anywhere (unsure: attention). "
                         "Required, except for a conversation, which is always attention")
+    a.add_argument("--question",
+                   help="the exact words to ask the user; required when it needs their attention")
     a.add_argument("--default")
     a.add_argument("--notes")
+
+    sub.add_parser("ask", help="print every open question in full, oldest first")
 
     ls = sub.add_parser("list")
     ls.add_argument("--status", choices=["open", "reported", "hold", "done", "active"])
@@ -241,8 +270,14 @@ def main(argv: list[str] | None = None) -> int:
                 raise RecordError("--needs is required (body or attention)")
             rec = add(path, title=args.title, kind=args.kind, do=args.do,
                       blocks=args.blocks, where=args.where, needs=args.needs,
-                      default=args.default, notes=args.notes)
+                      default=args.default, notes=args.notes, question=args.question)
             print(f"added {rec.id}: {rec.title}")
+        elif args.cmd == "ask":
+            waiting = open_questions(load(path))
+            if not waiting:
+                print("nothing waits on the user")
+            for rec in waiting:
+                print(f"{question_of(rec)} ({rec.id}, raised {rec.fields['raised']})")
         elif args.cmd == "list":
             for rec in select(load(path), args.status, args.kind):
                 print(f"{rec.id} [{rec.fields['status']}] {rec.title} ({rec.fields['where']})")

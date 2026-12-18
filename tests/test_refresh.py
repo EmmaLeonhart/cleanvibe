@@ -104,7 +104,8 @@ class TestRefresh(unittest.TestCase):
         # A report: odd behaviour the user should hear about (since 2.0.12).
         r = subprocess.run([sys.executable, str(script), "add", "--kind", "report",
                             "--title", "A sign-up hung for hours", "--do", "Check it.",
-                            "--blocks", "nothing", "--where", "any device", "--needs", "attention"],
+                            "--blocks", "nothing", "--where", "any device", "--needs", "attention",
+                            "--question", "A sign-up hung for hours; do you want it retried?"],
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("- **kind:** report", (proj / "NEEDS-USER.md").read_text(encoding="utf-8"))

@@ -44,7 +44,7 @@ class ConversationKindTests(unittest.TestCase):
     def test_add_conversation_defaults_to_attention(self):
         code, out, _ = self.run_cli(
             "add", "--kind", "conversation", "--title", "Talk through the review",
-            "--do", "Go over the findings.", "--blocks", "Any new rule.", "--where", "in the chat")
+            "--question", "Can we go over the review now?", "--do", "Go over the findings.", "--blocks", "Any new rule.", "--where", "in the chat")
         self.assertEqual(code, 0, out)
         text = self.path.read_text(encoding="utf-8")
         self.assertIn("- **kind:** conversation", text)
@@ -76,7 +76,7 @@ class ConversationKindTests(unittest.TestCase):
         self.run_cli("add", "--kind", "action", "--needs", "body", "--title", "Log in",
                      "--do", "D", "--blocks", "B", "--where", "at the PC")
         self.run_cli("add", "--kind", "conversation", "--title", "Talk it over",
-                     "--do", "D", "--blocks", "B", "--where", "in the chat")
+                     "--question", "Q?", "--do", "D", "--blocks", "B", "--where", "in the chat")
         code, out, _ = self.run_cli("list", "--kind", "conversation")
         self.assertEqual(code, 0)
         self.assertIn("Talk it over", out)
