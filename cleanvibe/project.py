@@ -151,7 +151,7 @@ def new_project(
             ".claude/settings.json (session-log + INTENT staleness hooks)",
             ".claude/hooks/save_session_log.py",
             ".claude/hooks/intent_staleness.py",
-            ".claude/MODE (conversation)",
+            ".claude/ROLE (servant)",
             ".claude/scripts/data_lake_intake.py",
             ".claude/scripts/needs.py",
             ".claude/scripts/cleanvibe_upgrade.py",
@@ -186,7 +186,7 @@ def new_project(
     skills.write_skills(path)
 
     _write(path / ".claude" / "settings.json", templates.v2_settings_json())
-    _write(path / ".claude" / "MODE", "conversation\n")
+    _write(path / ".claude" / "ROLE", "servant\n")
     hooks = path / ".claude" / "hooks"
     hooks.mkdir(parents=True, exist_ok=True)
     _write(hooks / "save_session_log.py", templates.CHAT_SAVE_SESSION_LOG_PY)
@@ -281,6 +281,8 @@ _KNOWN_SHIPPED = {
 _RETIRED_SHIPPED = frozenset({
     "## Thirty-minute intake (first session only)", "## Mode check",
     "## Transcripts", "## Files",
+    # 2026-12-22: roles replaced the two modes.
+    "## Chat mode, then work mode",
 })
 
 
@@ -373,7 +375,7 @@ def migrate_claude_md(text: str, project_name: str, auto_named: bool) -> tuple:
         out += ("\n## This project's own rules\n_Rules, conventions and constraints for this "
                 f"project only go here, not in\n`{templates.V2_RULES_PATH}`: cleanvibe replaces "
                 "that file whole when it updates._\n")
-    out += ("\n## The rules cleanvibe ships\nHow every cleanvibe project works, from chat mode "
+    out += ("\n## The rules cleanvibe ships\nHow every cleanvibe project works, from its role "
             "to the work loop. Kept in\ntheir own file so updates never overwrite this one:\n\n"
             f"@{templates.V2_RULES_PATH}\n"
             f"\n## Skills\n{date_line}\n"
@@ -447,11 +449,10 @@ def refresh_project(path: Path, dry_run: bool = False) -> list:
         if upgraded != claude:
             wanted["CLAUDE.md"] = upgraded
     wanted[".claude/hooks/intent_staleness.py"] = templates.INTENT_STALENESS_PY
-    # A project from before 2.0.22 has no MODE file: it is already past its
-    # first session, so it gets "work" (today's behaviour). An existing MODE
-    # is the session's to change, never refresh's.
-    if not (path / ".claude" / "MODE").is_file():
-        wanted[".claude/MODE"] = "work\n"
+    # A project from before roles has no ROLE file. An existing ROLE is the
+    # user's to change, never refresh's.
+    if not (path / ".claude" / "ROLE").is_file():
+        wanted[".claude/ROLE"] = _first_role(path) + "\n"
     wanted[".claude/scripts/data_lake_intake.py"] = templates.V2_INTAKE_PY
     wanted[".claude/scripts/needs.py"] = templates.NEEDS_PY
     wanted[".claude/scripts/cleanvibe_upgrade.py"] = templates.CLEANVIBE_UPGRADE_PY
@@ -483,6 +484,18 @@ def refresh_project(path: Path, dry_run: bool = False) -> list:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(text, encoding="utf-8")
     return changed
+
+
+def _first_role(path: Path) -> str:
+    """The role an older project starts with. One used as a conversation is a
+    servant and a PC manager is a manager; any other is undecided, so its
+    session asks the user for an hour and then becomes a task agent."""
+    mode = path / ".claude" / "MODE"
+    if mode.is_file() and mode.read_text(encoding="utf-8").strip().lower() == "conversation":
+        return "servant"
+    if (path / "config" / "logon-projects.txt").is_file():
+        return "manager"
+    return "undecided"
 
 
 def open_project(path: Path, dry_run: bool = False, no_claude: bool = False) -> None:

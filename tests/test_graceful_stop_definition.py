@@ -18,7 +18,7 @@ class GracefulStopDefinitionTests(unittest.TestCase):
         md = templates.v2_rules_md()
         for text in ("Delete all", "stop finished:", "session-procedures",
                      "Read `handoff.md` when earlier work comes up",
-                     "Work runs with the work loop on",
+                     "works with the work loop on; a servant has none",
                      "Search before you say you don't know something about the user"):
             self.assertIn(text, md)
 

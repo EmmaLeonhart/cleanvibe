@@ -31,8 +31,8 @@ def _new():
     proj = Path(tempfile.mkdtemp()) / "proj"
     with redirect_stdout(io.StringIO()):
         project.new_project(proj, no_claude=True)
-    # A loop tick only runs in work mode; new projects start in conversation.
-    (proj / ".claude" / "MODE").write_text("work\n", encoding="utf-8")
+    # A loop tick never runs in a servant; new projects start as one.
+    (proj / ".claude" / "ROLE").write_text("task\n", encoding="utf-8")
     return proj
 
 

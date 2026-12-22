@@ -95,9 +95,9 @@ class TestNewProject(unittest.TestCase):
                        "means it matters", "What only the user can do goes in the needs file",
                        "Material goes into `data_lake/`", "Thirty-minute intake",
                        "recurring: false", "data_lake_intake.py",
-                       "## Chat mode, then work mode", "## Mode check",
-                       "or an hour after",
-                       "every new message restarts the hour",
+                       "## Roles", "Every new project starts as a servant",
+                       "silence never does", "only that one",
+                       "## An undecided role", "## A task agent finishes",
                        "Nothing to go on", "a guess about why the project exists",
                        "No strict instructions is not no work",
                        "a practice-run path is not an order",
@@ -248,7 +248,7 @@ class TestV2Prompts(unittest.TestCase):
         self.assertIn("auto-generated placeholder passphrase", auto)
         self.assertIn("a guess about why the project exists is not a task", named)
         for prompt in (named, auto):
-            self.assertIn("starts in chat mode", prompt)
+            self.assertIn("starts as a direct servant", prompt)
             self.assertIn("public or private as CLAUDE.md describes", prompt)
             self.assertIn("does not need my consent to continue", prompt)
         self.assertIn("GitHub repo with a descriptive name", auto)
@@ -427,29 +427,23 @@ class TestThirtyMinuteIntake(unittest.TestCase):
         self.assertIn("already done", again.stdout)
         self.assertEqual(_git(self.proj, "rev-parse", "HEAD"), head)
 
-    def test_no_chat_with_material_starts_work_mode(self):
+    def test_no_chat_with_material_reads_it(self):
         _log(self.proj)  # only cleanvibe's own prompts
         out = _run_intake(self.proj).stdout
         self.assertIn("0 message(s)", out)
-        self.assertIn("WORK MODE", out)
-        self.assertIn("said nothing, but there is material", out)
+        self.assertIn("READ THE MATERIAL", out)
+        self.assertIn("Otherwise stay a servant", out)
 
-    def test_recent_chat_stays_in_chat_mode(self):
-        # 2.0.3: the start is conversational; work waits for an hour of quiet.
-        _log(self.proj, "This is about the history of AI.", "Focus on Dartmouth.", minutes_ago=10)
-        out = _run_intake(self.proj).stdout
-        self.assertIn("2 message(s)", out)
-        self.assertIn("last message: 10 minute(s) ago", out)
-        self.assertIn("CHAT MODE", out)
-        self.assertIn("Schedule the Mode check", out)
-        self.assertRegex(out, r"cron `\d+ \d+ \d+ \d+ \*`, recurring: false")
-        self.assertNotIn("WORK MODE", out)
-
-    def test_an_hour_of_quiet_starts_work_mode(self):
-        _log(self.proj, "This is about the history of AI.", minutes_ago=75)
-        out = _run_intake(self.proj).stdout
-        self.assertIn("WORK MODE", out)
-        self.assertIn("quiet for 60+ minutes", out)
+    def test_chat_keeps_a_servant_however_quiet(self):
+        # Emma, 2026-12-22: only her instruction changes the role, never silence.
+        for minutes in (10, 75, 600):
+            with self.subTest(minutes=minutes):
+                _log(self.proj, "This is about the history of AI.", minutes_ago=minutes)
+                out = _run_intake(self.proj).stdout
+                self.assertIn(f"last message: {minutes} minute(s) ago", out)
+                self.assertIn("STAY A SERVANT", out)
+                self.assertNotIn("Mode check", out)
+        self.assertEqual((self.proj / ".claude" / "ROLE").read_text(encoding="utf-8"), "servant\n")
 
     def test_queued_message_with_an_image_is_read(self):
         # A message typed mid-turn with an image attached is logged as a
@@ -467,39 +461,28 @@ class TestThirtyMinuteIntake(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("1 message(s)", result.stdout)
 
-    def test_mode_check_reruns_without_committing(self):
-        _log(self.proj, "hello", minutes_ago=5)
-        self.assertIn("CHAT MODE", _run_intake(self.proj).stdout)
-        head = _git(self.proj, "rev-parse", "HEAD")
-        _log(self.proj, "hello", minutes_ago=70)  # the user went quiet
-        out = _run_intake(self.proj).stdout
-        self.assertIn("# Mode check", out)
-        self.assertIn("WORK MODE", out)
-        self.assertEqual(_git(self.proj, "rev-parse", "HEAD"), head)
-
     def test_empty_folder_generated_name_is_nothing_to_go_on(self):
         proj = _new("cleanvibe-2026-09-26", auto_named=True)  # nothing dropped in
         out = _run_intake(proj).stdout
         self.assertIn("Material in data_lake/: none", out)
         self.assertIn("NOTHING TO GO ON", out)
-        self.assertNotIn("start work mode now", out)
+        self.assertIn("Stay a servant", out)
 
     def test_something_said_without_material_is_the_subject(self):
         # P1: anything the user says is something to go on.
         proj = _new("cleanvibe-2026-09-26", auto_named=True)
         _log(proj, "the history of chess engines")
         out = _run_intake(proj).stdout
-        self.assertIn("CHAT MODE", out)  # no timestamp counts as just now
+        self.assertIn("STAY A SERVANT", out)
         self.assertNotIn("NOTHING TO GO ON", out)
 
     def test_empty_folder_chosen_name_is_name_only(self):
         out = _run_intake(_new("history-of-ai-research")).stdout
         self.assertIn("NAME ONLY", out)
 
-    def test_material_without_engagement_starts_now(self):
+    def test_material_without_engagement_is_read(self):
         out = _run_intake(self.proj).stdout  # setUp dropped files in
-        self.assertIn("but there is material", out)
-        self.assertIn("start work mode now", out)
+        self.assertIn("READ THE MATERIAL", out)
 
     def test_agent_work_already_committed_stays_put(self):
         (self.proj / "research").mkdir()

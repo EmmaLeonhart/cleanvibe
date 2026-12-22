@@ -3172,8 +3172,8 @@ B. **Run the status-report action once more, independently** — an end-of-sessi
 # running read of what the user is trying to do, and picks up development or
 # research practices from skills only once the work takes that shape.
 # Transcripts are saved into sessions/ by a hook, not by the agent. Since 2.0.3
-# a session starts in chat mode (light, conversational, no files) and switches
-# to work mode when the user says so or after an hour without a message; work
+# a project starts as a direct servant (light, conversational, no files) and
+# becomes a task agent or a manager only on the user's instruction; work
 # mode pushes to a private GitHub repo under a descriptive name (Emma,
 # 2026-10-01). Sessions always start as real top-level sessions with Remote
 # Control on (see cleanvibe/launch.py).
@@ -3269,11 +3269,12 @@ def v2_first_prompt(path, auto_named: bool, visibility=None, extra=None) -> str:
         f"CLAUDE.md and the rules it imports from .claude/cleanvibe/RULES.md "
         f"first. Then, before "
         f"anything else, use CronCreate to schedule the one-time Thirty-minute "
-        f"intake exactly as the session-procedures skill describes, for 30 minutes from now. The "
-        f"session starts in chat mode: the chat is the project, so keep it light "
-        f"and conversational, and do not edit files, commit, plan or offer me "
-        f"options until I tell you to start working or I have been quiet for an "
-        f"hour. Then work mode starts as the session-procedures skill describes, including INTENT.md, "
+        f"intake exactly as the session-procedures skill describes, for 30 minutes from now. This "
+        f"project starts as a direct servant (.claude/ROLE): the chat is the project, "
+        f"so keep it light and conversational, and do not edit files, commit, plan or "
+        f"offer me options until I give you a job. My silence is not a job. If I do give "
+        f"you one, become a task agent as the session-procedures skill describes, "
+        f"including INTENT.md, "
         f"{_repo_clause(visibility, auto_named)}, and the "
         f"cleanvibe-update-check skill if its weekly check is due. For now, look "
         f"at what is in this folder and greet me in a line or two. Only use "
@@ -3299,13 +3300,12 @@ def v2_resume_prompt(path) -> str:
         f"cut off, usually on the first queue item. Finish that item or commit what "
         f"is good, and never discard them. If the "
         f"Thirty-minute intake (session-procedures skill) has not run yet, schedule it again. "
-        f"If it has run but work mode has not started, the project is still in "
-        f"chat mode: stay conversational and schedule a Mode check for an hour "
-        f"from now. If .claude/MODE says conversation, stay conversational and "
-        f"schedule the Conversation check (session-procedures skill) two hours "
-        f"out. If work mode has started, start the work loop now with the "
+        f"Then read .claude/ROLE. If it says servant, stay conversational and start "
+        f"no loop. If it says task or manager, start the work loop now with the "
         f"autonomous-loop skill, before anything else: crons end with the session "
-        f"that made them, so a relaunch has none. "
+        f"that made them, so a relaunch has none. If it says undecided, start the "
+        f"loop and ask me which role this project has, as the session-procedures "
+        f"skill describes. "
         f"If the weekly cleanvibe update check in CLAUDE.md is due, run "
         f"the cleanvibe-update-check skill. "
         f"Then tell me briefly where things stand, checking live the status of "
@@ -3481,7 +3481,7 @@ _Rules, conventions and constraints for this project only go here, not in
 `{V2_RULES_PATH}`: cleanvibe replaces that file whole when it updates._
 
 ## The rules cleanvibe ships
-How every cleanvibe project works, from chat mode to the work loop. Kept in
+How every cleanvibe project works, from its role to the work loop. Kept in
 their own file so updates never overwrite this one:
 
 @{V2_RULES_PATH}
@@ -3575,11 +3575,11 @@ attention: never guess their details, accounts or judgement.
   credential stores); it is refused, and rightly (inochi-no-michikyo,
   2026-12-11). An account the work needs is used where the user signed in
   (the browser), or asked for through the needs file.
-- **Work runs with the work loop on.** Starting work, or after answering any
+- **A task agent or manager works with the work loop on; a servant has none.** Starting work, or after answering any
   message, check `CronList` and start the loop if it is missing.
 - **Don't message stopped sessions, and never message every session**; write
   to the sessions it concerns, by name.
-- **Keep `INTENT.md` current** (from work mode on): the goal, the evidence,
+- **Keep `INTENT.md` current** (once you are more than a servant): the goal, the evidence,
   open questions, confidence, assumptions.
   **Constraints the user gives in chat** go there too (a compacted chat
   loses them).
@@ -3664,23 +3664,30 @@ attention: never guess their details, accounts or judgement.
 - **Edit files with the file tools**, chain dependent shell steps with `&&`,
   and confirm an edit landed before logging it as done.
 
-## Chat mode, then work mode
-A session starts in **chat mode**: talk like a person, in a few lines, and
-follow the user. Don't edit or commit files, write `INTENT.md`, plan, build a
-queue or offer menus. A concrete request is done, without switching modes.
-Scheduled intake and Mode checks run quietly (one short line at most).
+## Roles
+Every project has one of three roles, in `.claude/ROLE` (Emma, 2026-12-22):
+- **servant**: does nothing until told. No loop; the hook blocks its ticks.
+  Its attention is on the user, and waiting is its job. Talk like a person,
+  in a few lines. Don't edit or commit files, write `INTENT.md`, plan, build
+  a queue or offer menus. A concrete request is done, and it stays a servant.
+- **task**: a task agent. The user gave it a job; it runs the work loop.
+  When the job is done it turns off its own loop and stops gracefully. The
+  job may be very long. An empty queue means finished, not "look for more".
+- **manager**: splits its attention between the user and something it looks
+  after (a PC manager is one). It keeps its loop and is not turned off.
 
-**Work mode** starts when the user says to start working, or an hour after
-their last message (the Mode check decides;
-every new message restarts the hour). The start-up steps, the
-Thirty-minute intake and the Mode check are in the `session-procedures` skill:
-follow it when one of them comes up.
+**Every new project starts as a servant.** Only the user's instruction makes
+it a task agent or a manager; silence never does. A role is not a mood: don't
+drift from one to another. An idle servant or manager is never closed.
 
-**`.claude/MODE` says which mode it is** (`conversation` or `work`). A
-project can go back to conversation mode at the user's word; it is not "on
-hold". In conversation mode the hook blocks the work loop's ticks, and a
-Conversation check every two hours decides whether it is still a
-conversation. Switching, and the check, are in `session-procedures`.
+**`undecided`** is an older project that has not been given a role yet: ask
+the user, and chase them, for an hour. With no answer it becomes a task
+agent; they can change it later. The steps are in `session-procedures`.
+
+**Chasing** (Emma calls it "harassing") has one meaning: this session
+actively messages the PC manager, and the PC manager actively messages the
+session the user is talking to right now, and only that one. Asking in your
+own window, or writing it in a file, is not chasing.
 
 ## The data lake
 Material goes into `data_lake/` and is committed. Material that lands
@@ -3949,8 +3956,8 @@ def v2_settings_json() -> str:
 # without a commit. Plain raw string; prints nothing on any problem.
 INTENT_STALENESS_PY = r'''#!/usr/bin/env python3
 """cleanvibe UserPromptSubmit hook: say how stale INTENT.md is on loop ticks,
-and whether a newer cleanvibe release is out (since 2.0.12). In conversation
-mode (.claude/MODE says "conversation") it blocks loop ticks (since 2.0.22).
+and whether a newer cleanvibe release is out (since 2.0.12). It blocks the loop
+ticks of a servant (.claude/ROLE), and settles an undecided role after an hour.
 
 Only for prompts that start with "[cleanvibe cron]"; anything else gets no
 output. What it prints is added to the agent's context. Always exits 0.
@@ -4037,34 +4044,63 @@ def private_ci_guard(root):
         )
 
 
-# Cron prompts that still run in conversation mode: the checks that decide
-# the mode itself (since 2.0.22).
-MODE_EXEMPT = (
-    "[cleanvibe cron] Thirty-minute intake",
-    "[cleanvibe cron] Mode check",
-    "[cleanvibe cron] Conversation check",
-)
+# The intake still runs for a servant: it only tidies the first session's files.
+ROLE_EXEMPT = ("[cleanvibe cron] Thirty-minute intake",)
+ROLE_ASK_SECONDS = 3600
 
 
-def project_mode(root):
-    """First line of .claude/MODE: "conversation" or "work"; "" if absent."""
+def _first_words(root, name):
     try:
-        with open(os.path.join(root, ".claude", "MODE"), encoding="utf-8") as f:
-            return f.readline().strip().lower()
+        with open(os.path.join(root, ".claude", name), encoding="utf-8") as f:
+            return f.readline().strip().lower().split()
     except OSError:
-        return ""
+        return []
 
 
-def conversation_block(root, prompt):
-    """In conversation mode the work loop must not run at all (Emma,
-    2026-12-02): block every "[cleanvibe cron]" prompt except the mode
-    checks. The cron stays registered; its ticks just never reach the model."""
+def project_role(root):
+    """First word of .claude/ROLE: servant, task, manager or undecided. A
+    project without the file has the role its old .claude/MODE meant:
+    conversation was a servant, anything else keeps its loop ("")."""
+    words = _first_words(root, "ROLE")
+    if words:
+        return words[0]
+    return "servant" if _first_words(root, "MODE")[:1] == ["conversation"] else ""
+
+
+def servant_block(root, prompt):
+    """A servant has no loop (Emma, 2026-12-22): block every
+    "[cleanvibe cron]" prompt except the intake. The tick never reaches the
+    model."""
     prompt = prompt.lstrip()
-    if not prompt.startswith("[cleanvibe cron]"):
+    if not prompt.startswith("[cleanvibe cron]") or prompt.startswith(ROLE_EXEMPT):
         return False
-    if prompt.startswith(MODE_EXEMPT):
-        return False
-    return project_mode(root) == "conversation"
+    return project_role(root) == "servant"
+
+
+def settle_role(root):
+    """An undecided project asks for an hour, then becomes a task agent. The
+    hour starts when a session first sees it, not when the update landed."""
+    words = _first_words(root, "ROLE")
+    if words[:1] != ["undecided"]:
+        return
+    path = os.path.join(root, ".claude", "ROLE")
+    try:
+        since = float(words[1])
+    except (IndexError, ValueError):
+        since = time.time()
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(f"undecided {since:.0f}\n")
+    left = ROLE_ASK_SECONDS - (time.time() - since)
+    if left <= 0:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("task\n")
+        print("[cleanvibe] The user did not say which role this project has within an "
+              "hour, so it is now a task agent (.claude/ROLE). Commit that, tell them in "
+              "one line, and carry on. They can change it at any time.")
+        return
+    print(f"[cleanvibe] This project's role is undecided, with {left / 60:.0f} minutes left to "
+          "ask: is it a servant, a task agent or a manager? Follow \"An undecided role\" in "
+          "the session-procedures skill.")
 
 
 def main():
@@ -4073,15 +4109,19 @@ def main():
     except Exception:
         return
     root = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or os.getcwd()
-    if conversation_block(root, str(data.get("prompt", ""))):
+    if servant_block(root, str(data.get("prompt", ""))):
         print(json.dumps({
             "decision": "block",
-            "reason": "cleanvibe: conversation mode, loop tick skipped.",
+            "reason": "cleanvibe: this project is a servant, loop tick skipped.",
             "suppressOutput": True,
         }))
         return
     try:
         private_ci_guard(root)
+    except Exception:
+        pass
+    try:
+        settle_role(root)
     except Exception:
         pass
     if not str(data.get("prompt", "")).lstrip().startswith("[cleanvibe cron]"):
@@ -5085,10 +5125,9 @@ judgment, so the history is exact:
 3. Print a report for the agent: the two commits, what moved where, the files
    now in `data_lake/`, how much the user has said in the chat so far and how
    long ago their last message was (from the transcripts in `sessions/`), and
-   a verdict: stay in chat mode (with the time of the next Mode check) or
-   start work mode.
+   a verdict: stay a servant, or read what is there for a job.
 
-It records `intake_at` in `.cleanvibe.json`. Later runs (the Mode check) commit
+It records `intake_at` in `.cleanvibe.json`. Later runs commit
 and move nothing; they print only the chat report and the verdict.
 Stdlib only. Exit code 0 on success, 1 if a git step failed.
 """
@@ -5096,7 +5135,7 @@ Stdlib only. Exit code 0 on success, 1 if a git step failed.
 import json
 import subprocess
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -5117,8 +5156,6 @@ _NOT_USER = (
     "This is the first ever session in a new project",
     "This is a new session in an existing cleanvibe project",
 )
-# An hour without a message from the user means the chat is over: work mode starts.
-ABSENT_MINUTES = 60
 
 
 def git(*args):
@@ -5217,39 +5254,29 @@ def engagement():
 
 
 def chat_report(marker, lake_files, messages, chars, last):
-    """The chat part of the report and the verdict: chat mode or work mode."""
+    """The chat part of the report and the verdict on the role."""
     now = datetime.now(timezone.utc)
     print(f"- User engagement so far: {messages} message(s), {chars} characters "
           f"(not counting cleanvibe's own prompts)")
     print(f"- Material in {LAKE}/: {'yes' if lake_files else 'none'}; folder name: "
           f"{'generated (says nothing)' if marker.get('auto_named') else 'chosen by the user'}")
     if messages:
-        # A message without a timestamp counts as just now: stay in chat mode.
+        # A message without a timestamp counts as just now.
         age = (now - last).total_seconds() / 60 if last else 0.0
         print(f"- User's last message: {age:.0f} minute(s) ago")
-        if age >= ABSENT_MINUTES:
-            print(f"- Verdict: WORK MODE. The user has been quiet for {ABSENT_MINUTES}+ minutes, "
-                  "so the chat is over. Start work mode now, with the chat as the subject.")
-            return
-        check = (last or now) + timedelta(minutes=ABSENT_MINUTES)
-        check = max(check, now + timedelta(minutes=2)).astimezone()  # local time for CronCreate
-        print("- Verdict: CHAT MODE. The user was here recently: stay light and "
-              "conversational, and do not start work. Schedule the Mode check as a "
-              f"one-time job at {check:%H:%M} local (cron "
-              f"`{check.minute} {check.hour} {check.day} {check.month} *`, recurring: false), "
-              "unless the user tells you to start working first.")
+        print("- Verdict: STAY A SERVANT, unless the user has given you a job to go and do; "
+              "then become a task agent. Silence is not a job, however long it lasts.")
     elif lake_files:
-        print("- Verdict: WORK MODE. The user has said nothing, but there is material. "
-              "Assume they are away and that the folder holds the context they meant to "
-              "give: start work mode now.")
+        print("- Verdict: READ THE MATERIAL. The user has said nothing. If a brief or spec in "
+              "it gives you a job, become a task agent. Otherwise stay a servant and say in a "
+              "line or two what you found.")
     elif not marker.get("auto_named"):
-        print("- Verdict: NAME ONLY. No material and no chat. Start work mode only if the "
+        print("- Verdict: NAME ONLY. No material and no chat. Become a task agent only if the "
               "folder name plainly states a task; otherwise treat this as NOTHING TO GO ON.")
     else:
         print("- Verdict: NOTHING TO GO ON. No material, no chat, and a generated "
               "name. Do not invent work from circumstance (a guess about why the project "
-              "exists is not a task), do not plan, do not start work mode. Say so in "
-              "INTENT.md and wait for the user.")
+              "exists is not a task), and do not plan. Stay a servant and wait for the user.")
 
 
 def free_name(name):
@@ -5265,7 +5292,7 @@ def free_name(name):
 def main():
     marker = load_marker()
     if marker.get("intake_at"):
-        print(f"# Mode check\n\n- Intake already done at {marker['intake_at']}; "
+        print(f"# Intake report\n\n- Intake already done at {marker['intake_at']}; "
               "nothing committed or moved.")
         lake_files = [p for p in git("ls-files", "--", LAKE).stdout.splitlines()
                       if not p.endswith(".gitkeep")]

@@ -3029,3 +3029,12 @@ Emma, 2026-12-18 (relayed word for word by autism-and-aspd-reproducing-anthropol
 ## 2026-12-18: v2.0.36, a passed hold is asked again
 
 Found while moving cleanvibe-commercial to 2.0.35: its two open records were "hold until 2026-12-03", fifteen days past, so `ask` printed nothing and the questions stayed unasked. `needs.py ask` now includes a held record once its date has come (a hold ends on its date; it is not a resting place). One new test; 406 tests pass.
+
+## 2026-12-22 — Roles replace the two modes (unreleased)
+
+Emma: every project is a manager, a task agent or a servant; all start as
+servants, and only her instruction changes that. `.claude/ROLE` replaces
+`.claude/MODE`; the hook blocks a servant's loop ticks and settles an
+`undecided` older project as a task agent after an hour of asking. A task agent
+with its job done stops itself. "Chasing" is defined in RULES.md. No
+`pages/updates.md` entry until the release.

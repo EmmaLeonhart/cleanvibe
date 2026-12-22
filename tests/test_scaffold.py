@@ -204,7 +204,7 @@ class TestCreateProject(unittest.TestCase):
         # v2.0.3 (case study 06): the tick prompt itself names the standing duties.
         prompt = content.split("**Prompt:**", 1)[1].split("That's the whole loop", 1)[0]
         for duty in ("Commit and push any and all changes",
-                     "refill it\n  from the open questions", "Re-read INTENT.md",
+                     "finish as the\n  session-procedures skill says", "Re-read INTENT.md",
                      "fill in README.md", "Check the clock"):
             self.assertIn(duty, prompt)
         # v2.0.5: the tick works the FIRST item only and never reads down the
