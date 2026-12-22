@@ -147,7 +147,7 @@ def new_project(
         print(f"[dry-run] New cleanvibe project: {path}" + (" (auto-named)" if auto_named else ""))
         for rel in (
             "CLAUDE.md", templates.V2_RULES_PATH, "README.md", "INTENT.md", MARKER, ".gitignore",
-            "sessions/.gitkeep", "data_lake/.gitkeep", "docs/terms.md",
+            "sessions/.gitkeep", "data_lake/.gitkeep", "docs/terms.md", "wiki/index.md",
             ".claude/settings.json (session-log + INTENT staleness hooks)",
             ".claude/hooks/save_session_log.py",
             ".claude/hooks/intent_staleness.py",
@@ -183,6 +183,8 @@ def new_project(
     _write_gitkeep(path / "data_lake")
     (path / "docs").mkdir(exist_ok=True)
     _write(path / "docs" / "terms.md", templates.TERMS_MD)
+    (path / "wiki").mkdir(exist_ok=True)
+    _write(path / "wiki" / "index.md", templates.WIKI_INDEX_MD)
     skills.write_skills(path)
 
     _write(path / ".claude" / "settings.json", templates.v2_settings_json())

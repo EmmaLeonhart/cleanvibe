@@ -25,6 +25,26 @@ self-exempting for replication-style bounded work.
 
 ---
 
+## v2.0.37 (2026-12-22) — three roles replace chat mode and work mode; a wiki directory
+
+From Emma, 2026-12-22: "there's managers, task agents, and servants."
+
+- **`.claude/ROLE`** holds `servant`, `task`, `manager` or `undecided`, and
+  replaces `.claude/MODE`. The Mode check and Conversation check are gone.
+- **New projects start as servants:** no work loop, and the hook blocks its
+  ticks. Only the user's instruction changes the role; silence never does.
+- **A task agent** runs the loop and stops itself when its job is done. **A
+  manager** keeps its loop. Idle servants and managers are not closed.
+- **Older projects** become `undecided` at the update: they ask the user for an
+  hour, then become task agents. One in conversation mode becomes a servant,
+  and a PC manager (`config/logon-projects.txt`) a manager.
+- **Chasing** is defined: the session messages the PC manager, which messages
+  the one session the user is talking to.
+- **`wiki/`** in every new project: what the project knows, one page per thing
+  with its sources, apart from its output. Older projects keep their layout.
+- Changed skills: `session-procedures`, `autonomous-loop`, `research-practice`. Run
+  `cleanvibe refresh` rather than copying them by hand.
+
 ## v2.0.26 (2026-12-04) — scripts carry the contact address the user chose
 
 From Emma, 2026-12-04: the address she chose should be in User-Agents. The

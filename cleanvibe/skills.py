@@ -267,7 +267,8 @@ job; that is `cleanvibe replicate`.)
   accessed, what kind of source it is (primary data, peer-reviewed, reporting,
   opinion, vendor material), what it contributes, and how far to trust it.
 - `research/notes/`: one Markdown file per sub-question, with every claim tied
-  to a source.
+  to a source. In a project with a `wiki/`, use the wiki instead: never keep
+  the same knowledge in both.
 - Downloads and datasets you fetch for the research go in
   `data_lake/downloads/` (committed, kept apart from the user's own material
   in the rest of `data_lake/`); throwaway fetches go in `scratch/`.

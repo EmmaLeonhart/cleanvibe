@@ -3696,6 +3696,18 @@ goes in `data_lake/downloads/`. The data lake is a staging area: once
 material is dealt with, `git mv` it to where it belongs and say why.
 Move, never delete.
 
+## The wiki
+`wiki/` holds what the project knows about its subject, apart from its output
+(code, reports, pages). One Markdown page per thing (a person, place, system,
+idea), linked to related pages, each claim naming its source: a file in
+`data_lake/`, a link, or the user's words with the date. Mark what is your own
+inference. `wiki/index.md` lists every page in one line each.
+- Learned something about the subject? It goes in the wiki, not in `INTENT.md`
+  (what the user wants), the queue or `handoff.md`.
+- Build output from the wiki. Never cite the project's own output as a source.
+- After adding a source, check the pages it touches for contradictions.
+- An older project without `wiki/` keeps its layout until the user says.
+
 ## Transcripts and files
 A hook saves every transcript into `sessions/` (`.jsonl` and readable `.md`)
 and commits them; never edit `sessions/` by hand. `INTENT.md` is your read
@@ -3711,6 +3723,15 @@ of the project, `README.md` is for people, `scratch/` is one-off work.
 # data and stays in CLAUDE.md's "## Skills" section.
 _V2_SKILLS_PROSE = "## How skills work\n" + SKILLS_POINTER.split("\n", 1)[1].split(
     "\n- **Last cleanvibe update check:**", 1)[0].strip("\n")
+
+
+WIKI_INDEX_MD = """# Wiki
+
+What this project knows about its subject, one page per thing. The rules are in
+`.claude/cleanvibe/RULES.md`, "The wiki".
+
+_No pages yet. List each one here: `- [Name](name.md): what it is.`_
+"""
 
 
 TERMS_MD = """# Terms
