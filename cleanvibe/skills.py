@@ -108,11 +108,11 @@ That's the whole loop. Each time it fires:
    it. On 2026-10-15 one session closed about forty items overnight, most by
    parking the hard part at the end, and six in twelve minutes that afternoon,
    shipping work it knew was wrong.
-3. **When the queue is empty, a task agent is finished or not.** If its job
+3. **When the queue is empty, a worker is finished or not.** If its job
    still has open parts, refill the queue from them. If the job is done, stop
-   as `session-procedures` says ("A task agent finishes"): don't look for more
+   as `session-procedures` says ("A worker finishes"): don't look for more
    work, and don't idle. The rest of this step is for a **manager**, and for a
-   task agent whose job is open-ended. In a research project,
+   worker whose job is open-ended. In a research project,
    take the top open question in `research/SUMMARY.md` and plan it into
    `queue.md`. Otherwise take the next `todo.md` item that is bounded and
    checkable. If there is truly nothing, the tick is **idle**, which is
@@ -170,7 +170,7 @@ work.
 These are how the work is done, not reasons to stop the loop.
 
 ## Keep it running
-- **Do not turn the cron off yourself**, except as a task agent whose job is
+- **Do not turn the cron off yourself**, except as a worker whose job is
   done. Not because the queue is empty, not
   because a tick failed, not because something looks risky, and not at the
   end of a burst of work. Only the user stops it (directly, or through the
@@ -481,7 +481,7 @@ python .claude/scripts/needs.py add --kind conversation --title "Talk through th
 
 _SESSION_PROCEDURES = """---
 name: session-procedures
-description: Use when a cleanvibe procedure comes up: a project becoming a task agent or a manager, an undecided role, the Thirty-minute intake cron firing, or being asked to end gracefully. Gives the exact steps for each.
+description: Use when a cleanvibe procedure comes up: a project becoming a worker or a manager, an undecided role, the Thirty-minute intake cron firing, or being asked to end gracefully. Gives the exact steps for each.
 ---
 
 # Session procedures
@@ -489,20 +489,20 @@ description: Use when a cleanvibe procedure comes up: a project becoming a task 
 The step-by-step procedures the project rules (`.claude/cleanvibe/RULES.md`) point to. They are kept here, not in the rules, so they are read only when needed.
 
 ## The role file
-`.claude/ROLE` starts with one word: `servant`, `task`, `manager` or
+`.claude/ROLE` starts with one word: `servant`, `worker`, `manager` or
 `undecided`. RULES.md says what each means. The project's hook blocks a
 servant's `[cleanvibe cron]` prompts (except the intake), so no loop runs.
-- **Only the user's instruction changes it.** A job to go and do: `task`.
+- **Only the user's instruction changes it.** A job to go and do: `worker`.
   Something to keep watch over: `manager`. "Just talk", "stop working on your
   own": `servant`, and delete the loop cron. Write the word, commit, and say
   in one line what changed. If you can't tell whether they gave you a job, ask.
 - A PC manager reads the file: it never closes a servant or a manager for
-  being idle, and closes a task agent only once it has stopped.
+  being idle, and closes a worker only once it has stopped.
 
 ## An undecided role
 An older project gets `undecided` with the update. The hook counts an hour
-from the first prompt that sees it, then writes `task`.
-1. Ask in this chat: "Is this project a servant, a task agent or a manager?"
+from the first prompt that sees it, then writes `worker`.
+1. Ask in this chat: "Is this project a servant, a worker or a manager?"
    with one line on what you think it is and why.
 2. If the user is not in this chat, chase them: send the question once, with
    the project's name, to the PC manager's session. It passes it to the
@@ -510,7 +510,7 @@ from the first prompt that sees it, then writes `task`.
    `needs-user` skill.
 3. Carry on with planned work meanwhile. When they answer, write the role.
 
-## Becoming a task agent or a manager
+## Becoming a worker or a manager
 Do this once, in order, and commit as you go. Step 0: write the role to
 `.claude/ROLE` and commit it, so the loop's ticks run.
 
@@ -549,12 +549,12 @@ When it fires, do this:
    user has said, how long ago their last message was, and a verdict. It
    commits and moves only once; it records `intake_at` in `.cleanvibe.json`.
 2. **Follow the verdict:**
-   - **STAY A SERVANT** (the user has talked): become a task agent only if
+   - **STAY A SERVANT** (the user has talked): become a worker only if
      they gave you a job to go and do. Silence is never one.
    - **READ THE MATERIAL** (no words, but files): a brief or spec that sets
-     work makes you a task agent; anything else leaves you a servant.
+     work makes you a worker; anything else leaves you a servant.
    - **NAME ONLY** (no material, no chat, a name the user chose): become a
-     task agent only if the name plainly states a task (say,
+     worker only if the name plainly states a task (say,
      `history-of-ai-research`); otherwise treat it as nothing to go on.
    - **NOTHING TO GO ON** (no chat at all, no material, generated name): do
      not infer a purpose or plan. Tell the user in a line or two what would
@@ -566,7 +566,7 @@ When it fires, do this:
 If the first session ended before the intake ran (`.cleanvibe.json` has no
 `intake_at`), the next session schedules it again.
 
-## A task agent finishes
+## A worker finishes
 When the queue is empty and the job is done, do the graceful stop below
 yourself, without being asked, and message the PC manager `stop finished:
 <folder name>` if there is one. If the last thing left needs the user, chase

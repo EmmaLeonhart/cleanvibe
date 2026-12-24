@@ -136,6 +136,23 @@ class PresenceTests(unittest.TestCase):
 
     # Emma, 2026-12-10: in the chat from the moment she writes, while she
     # keeps answering; gone once the latest reply waits past her usual gap.
+    def test_a_workers_opening_is_not_the_user(self):
+        # Emma, 2026-12-23: opening a worker is "putting them to work".
+        opening = [user("Work through the queue", self.now - timedelta(minutes=3)),
+                   asst(self.now - timedelta(minutes=2))]
+        role = self.root / ".claude" / "ROLE"
+        for word, there in (("worker", False), ("task", False), ("manager", True),
+                            ("servant", True), ("undecided 1798092805", True)):
+            with self.subTest(role=word):
+                role.write_text(word + "\n", encoding="utf-8")
+                self.write_session(*opening)
+                self.assertEqual(self.mod.presence(self.root, self.now)["in_chat"], there)
+        role.write_text("worker\n", encoding="utf-8")
+        self.write_session(*opening, user("Try the other file", self.now - timedelta(minutes=1)))
+        p = self.mod.presence(self.root, self.now)
+        self.assertTrue(p["in_chat"])
+        self.assertEqual(p["minutes_since_message"], 1)
+
     def test_unanswered_reply_past_the_limit_means_left(self):
         self.write_session(
             user("Yes", self.now - timedelta(minutes=40)),

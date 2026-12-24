@@ -97,7 +97,7 @@ class TestNewProject(unittest.TestCase):
                        "recurring: false", "data_lake_intake.py",
                        "## Roles", "Every new project starts as a servant",
                        "silence never does", "only that one",
-                       "## An undecided role", "## A task agent finishes",
+                       "## An undecided role", "## A worker finishes",
                        "Nothing to go on", "a guess about why the project exists",
                        "No strict instructions is not no work",
                        "a practice-run path is not an order",

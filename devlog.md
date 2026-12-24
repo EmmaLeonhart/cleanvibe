@@ -3038,3 +3038,13 @@ servants, and only her instruction changes that. `.claude/ROLE` replaces
 `undecided` older project as a task agent after an hour of asking. A task agent
 with its job done stops itself. "Chasing" is defined in RULES.md. New projects also get
 `wiki/`, knowledge kept apart from output; converting older projects comes later.
+
+## 2026-12-24 — v2.0.38: workers, and what opening one means
+
+Emma, 2026-12-23: "the core thing is clicking the session starting thing for a
+worker is putting them to work. So they should not treat the session opening as
+me being present. But a manager needs to always treat me as being present", and
+workers "should check if I'm in chat, but they should have a slightly different
+algorithm for it". The `task` role is renamed `worker` (`task` is still read, and
+`refresh` renames it). In a worker, `presence.py` skips the opening message; one
+she writes later counts as before. Other roles are unchanged.

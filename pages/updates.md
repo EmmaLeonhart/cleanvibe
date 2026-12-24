@@ -25,6 +25,20 @@ self-exempting for replication-style bounded work.
 
 ---
 
+## v2.0.38 (2026-12-24) — task agents are now workers; opening one is not the user being there
+
+From Emma, 2026-12-23: opening a worker's session "is putting them to work", so
+it does not mean she is present.
+
+- **The `task` role is now `worker`.** `cleanvibe refresh` renames it in
+  `.claude/ROLE`; `task` still works until then.
+- **`presence.py`:** in a worker, the opening message never counts as the user
+  being in the chat; a message they write after it does. Every other role still
+  counts the opening.
+- **A worker starts work at once** when its session opens, without waiting for the
+  user. It still checks presence first, and at each loop tick.
+- Changed skills: `session-procedures`, `autonomous-loop`. Run `cleanvibe refresh`.
+
 ## v2.0.37 (2026-12-22) — three roles replace chat mode and work mode; a wiki directory
 
 From Emma, 2026-12-22: "there's managers, task agents, and servants."

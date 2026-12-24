@@ -453,8 +453,11 @@ def refresh_project(path: Path, dry_run: bool = False) -> list:
     wanted[".claude/hooks/intent_staleness.py"] = templates.INTENT_STALENESS_PY
     # A project from before roles has no ROLE file. An existing ROLE is the
     # user's to change, never refresh's.
-    if not (path / ".claude" / "ROLE").is_file():
+    role = path / ".claude" / "ROLE"
+    if not role.is_file():
         wanted[".claude/ROLE"] = _first_role(path) + "\n"
+    elif role.read_text(encoding="utf-8").split()[:1] == ["task"]:
+        wanted[".claude/ROLE"] = "worker\n"  # its name since 2.0.38
     wanted[".claude/scripts/data_lake_intake.py"] = templates.V2_INTAKE_PY
     wanted[".claude/scripts/needs.py"] = templates.NEEDS_PY
     wanted[".claude/scripts/cleanvibe_upgrade.py"] = templates.CLEANVIBE_UPGRADE_PY
@@ -491,7 +494,7 @@ def refresh_project(path: Path, dry_run: bool = False) -> list:
 def _first_role(path: Path) -> str:
     """The role an older project starts with. One used as a conversation is a
     servant and a PC manager is a manager; any other is undecided, so its
-    session asks the user for an hour and then becomes a task agent."""
+    session asks the user for an hour and then becomes a worker."""
     mode = path / ".claude" / "MODE"
     if mode.is_file() and mode.read_text(encoding="utf-8").strip().lower() == "conversation":
         return "servant"

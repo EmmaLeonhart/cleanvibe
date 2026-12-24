@@ -1,7 +1,7 @@
-"""Roles (Emma, 2026-12-22): every project is a servant, a task agent or a
+"""Roles (Emma, 2026-12-22): every project is a servant, a worker or a
 manager. A new one starts as a servant; only the user's instruction changes it,
 never silence. The hook keeps a servant's loop ticks from the model, and turns
-an undecided older project into a task agent after an hour of asking."""
+an undecided older project into a worker after an hour of asking."""
 
 import io
 import json
@@ -51,8 +51,8 @@ class HookTests(unittest.TestCase):
         self.assertFalse(_blocked(_run_hook(proj, "hello, what is going on?")))
         self.assertFalse(_blocked(_run_hook(proj, "[cleanvibe cron] Thirty-minute intake: follow ...")))
 
-    def test_task_agents_and_managers_loop(self):
-        for role in ("task", "manager"):
+    def test_workers_and_managers_loop(self):
+        for role in ("task", "worker", "manager"):
             with self.subTest(role=role):
                 proj = _new(role)
                 self.assertFalse(_blocked(_run_hook(proj, LOOP)))
@@ -73,14 +73,14 @@ class HookTests(unittest.TestCase):
         self.assertEqual(word, "undecided")
         self.assertLess(abs(time.time() - float(since)), 60)
 
-    def test_undecided_becomes_a_task_agent_after_the_hour(self):
+    def test_undecided_becomes_a_worker_after_the_hour(self):
         proj = _new(f"undecided {time.time() - 3000:.0f}")
         _run_hook(proj, LOOP)
         self.assertTrue(_role(proj).startswith("undecided"))
         _file(proj).write_text(f"undecided {time.time() - 3700:.0f}\n", encoding="utf-8")
-        self.assertIn("now a task agent", _run_hook(proj, LOOP).stdout)
-        self.assertEqual(_role(proj), "task")
-        self.assertNotIn("task agent", _run_hook(proj, LOOP).stdout)
+        self.assertIn("now a worker", _run_hook(proj, LOOP).stdout)
+        self.assertEqual(_role(proj), "worker")
+        self.assertNotIn("worker", _run_hook(proj, LOOP).stdout)
 
 
 class RefreshTests(unittest.TestCase):
@@ -107,6 +107,11 @@ class RefreshTests(unittest.TestCase):
         proj = _new("manager")
         self.assertNotIn(".claude/ROLE", project.refresh_project(proj))
         self.assertEqual(_role(proj), "manager")
+
+    def test_a_task_role_is_renamed_worker(self):
+        proj = _new("task")
+        self.assertIn(".claude/ROLE", project.refresh_project(proj))
+        self.assertEqual(_role(proj), "worker")
 
 
 class WordingTests(unittest.TestCase):

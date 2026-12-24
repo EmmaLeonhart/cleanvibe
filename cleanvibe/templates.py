@@ -3173,7 +3173,7 @@ B. **Run the status-report action once more, independently** — an end-of-sessi
 # research practices from skills only once the work takes that shape.
 # Transcripts are saved into sessions/ by a hook, not by the agent. Since 2.0.3
 # a project starts as a direct servant (light, conversational, no files) and
-# becomes a task agent or a manager only on the user's instruction; work
+# becomes a worker or a manager only on the user's instruction; work
 # mode pushes to a private GitHub repo under a descriptive name (Emma,
 # 2026-10-01). Sessions always start as real top-level sessions with Remote
 # Control on (see cleanvibe/launch.py).
@@ -3273,7 +3273,7 @@ def v2_first_prompt(path, auto_named: bool, visibility=None, extra=None) -> str:
         f"project starts as a direct servant (.claude/ROLE): the chat is the project, "
         f"so keep it light and conversational, and do not edit files, commit, plan or "
         f"offer me options until I give you a job. My silence is not a job. If I do give "
-        f"you one, become a task agent as the session-procedures skill describes, "
+        f"you one, become a worker as the session-procedures skill describes, "
         f"including INTENT.md, "
         f"{_repo_clause(visibility, auto_named)}, and the "
         f"cleanvibe-update-check skill if its weekly check is due. For now, look "
@@ -3301,9 +3301,10 @@ def v2_resume_prompt(path) -> str:
         f"is good, and never discard them. If the "
         f"Thirty-minute intake (session-procedures skill) has not run yet, schedule it again. "
         f"Then read .claude/ROLE. If it says servant, stay conversational and start "
-        f"no loop. If it says task or manager, start the work loop now with the "
+        f"no loop. If it says worker or manager, start the work loop now with the "
         f"autonomous-loop skill, before anything else: crons end with the session "
-        f"that made them, so a relaunch has none. If it says undecided, start the "
+        f"that made them, so a relaunch has none. For a worker, opening this session is "
+        f"putting it to work and does not mean I am here, so do not wait for me. If it says undecided, start the "
         f"loop and ask me which role this project has, as the session-procedures "
         f"skill describes. "
         f"If the weekly cleanvibe update check in CLAUDE.md is due, run "
@@ -3575,7 +3576,7 @@ attention: never guess their details, accounts or judgement.
   credential stores); it is refused, and rightly (inochi-no-michikyo,
   2026-12-11). An account the work needs is used where the user signed in
   (the browser), or asked for through the needs file.
-- **A task agent or manager works with the work loop on; a servant has none.** Starting work, or after answering any
+- **A worker or manager works with the work loop on; a servant has none.** Starting work, or after answering any
   message, check `CronList` and start the loop if it is missing.
 - **Don't message stopped sessions, and never message every session**; write
   to the sessions it concerns, by name.
@@ -3670,19 +3671,24 @@ Every project has one of three roles, in `.claude/ROLE` (Emma, 2026-12-22):
   Its attention is on the user, and waiting is its job. Talk like a person,
   in a few lines. Don't edit or commit files, write `INTENT.md`, plan, build
   a queue or offer menus. A concrete request is done, and it stays a servant.
-- **task**: a task agent. The user gave it a job; it runs the work loop.
+- **worker**: the user gave it a job; it runs the work loop. Opening its
+  session is "putting them to work" (Emma, 2026-12-23), not the user being
+  present: it starts work at once, with no wait and no greeting first. It
+  still runs presence.py, where only a message the user writes after the
+  opening counts as being in the chat; then it talks with them as any other.
   When the job is done it turns off its own loop and stops gracefully. The
   job may be very long. An empty queue means finished, not "look for more".
 - **manager**: splits its attention between the user and something it looks
   after (a PC manager is one). It keeps its loop and is not turned off.
+  Its session opening always counts as the user being present.
 
 **Every new project starts as a servant.** Only the user's instruction makes
-it a task agent or a manager; silence never does. A role is not a mood: don't
+it a worker or a manager; silence never does. A role is not a mood: don't
 drift from one to another. An idle servant or manager is never closed.
 
 **`undecided`** is an older project that has not been given a role yet: ask
-the user, and chase them, for an hour. With no answer it becomes a task
-agent; they can change it later. The steps are in `session-procedures`.
+the user, and chase them, for an hour. With no answer it becomes a
+worker; they can change it later. The steps are in `session-procedures`.
 
 **Chasing** (Emma calls it "harassing") has one meaning: this session
 actively messages the PC manager, and the PC manager actively messages the
@@ -4079,7 +4085,7 @@ def _first_words(root, name):
 
 
 def project_role(root):
-    """First word of .claude/ROLE: servant, task, manager or undecided. A
+    """First word of .claude/ROLE: servant, worker, manager or undecided. A
     project without the file has the role its old .claude/MODE meant:
     conversation was a servant, anything else keeps its loop ("")."""
     words = _first_words(root, "ROLE")
@@ -4099,7 +4105,7 @@ def servant_block(root, prompt):
 
 
 def settle_role(root):
-    """An undecided project asks for an hour, then becomes a task agent. The
+    """An undecided project asks for an hour, then becomes a worker. The
     hour starts when a session first sees it, not when the update landed."""
     words = _first_words(root, "ROLE")
     if words[:1] != ["undecided"]:
@@ -4114,13 +4120,13 @@ def settle_role(root):
     left = ROLE_ASK_SECONDS - (time.time() - since)
     if left <= 0:
         with open(path, "w", encoding="utf-8") as f:
-            f.write("task\n")
+            f.write("worker\n")
         print("[cleanvibe] The user did not say which role this project has within an "
-              "hour, so it is now a task agent (.claude/ROLE). Commit that, tell them in "
+              "hour, so it is now a worker (.claude/ROLE). Commit that, tell them in "
               "one line, and carry on. They can change it at any time.")
         return
     print(f"[cleanvibe] This project's role is undecided, with {left / 60:.0f} minutes left to "
-          "ask: is it a servant, a task agent or a manager? Follow \"An undecided role\" in "
+          "ask: is it a servant, a worker or a manager? Follow \"An undecided role\" in "
           "the session-procedures skill.")
 
 
@@ -5286,13 +5292,13 @@ def chat_report(marker, lake_files, messages, chars, last):
         age = (now - last).total_seconds() / 60 if last else 0.0
         print(f"- User's last message: {age:.0f} minute(s) ago")
         print("- Verdict: STAY A SERVANT, unless the user has given you a job to go and do; "
-              "then become a task agent. Silence is not a job, however long it lasts.")
+              "then become a worker. Silence is not a job, however long it lasts.")
     elif lake_files:
         print("- Verdict: READ THE MATERIAL. The user has said nothing. If a brief or spec in "
-              "it gives you a job, become a task agent. Otherwise stay a servant and say in a "
+              "it gives you a job, become a worker. Otherwise stay a servant and say in a "
               "line or two what you found.")
     elif not marker.get("auto_named"):
-        print("- Verdict: NAME ONLY. No material and no chat. Become a task agent only if the "
+        print("- Verdict: NAME ONLY. No material and no chat. Become a worker only if the "
               "folder name plainly states a task; otherwise treat this as NOTHING TO GO ON.")
     else:
         print("- Verdict: NOTHING TO GO ON. No material, no chat, and a generated "
@@ -5396,7 +5402,10 @@ decide what a session may do:
             (2026-12-14: a session reported "not in the chat" while Emma
             was writing to it). A session's opening message counts as
             theirs, whoever's launcher sent it: "a session only starts
-            because I have turned it on" (Emma, 2026-12-14).
+            because I have turned it on" (Emma, 2026-12-14). Except in a
+            worker (.claude/ROLE): opening one is "putting them to work"
+            (Emma, 2026-12-23), so there only a message they write after
+            the opening counts.
   location  home or away, from a log of home-enter/home-exit lines, if the
             project names one in .cleanvibe.json ("location_log") or the
             machine does (~/.cleanvibe/config.json, `cleanvibe config
@@ -5489,17 +5498,28 @@ def _live_transcripts(root):
         return []
 
 
+def is_worker(root=ROOT):
+    """Whether .claude/ROLE says worker ("task" was its name in 2.0.37)."""
+    try:
+        words = (root / ".claude" / "ROLE").read_text(encoding="utf-8").lower().split()
+    except (OSError, UnicodeDecodeError):
+        return False
+    return words[:1] in (["worker"], ["task"])
+
+
 def scan(root=ROOT):
     """(last own message, the session's latest reply to it, reply gaps).
 
     Reads the saved sessions/*.jsonl and the live transcripts. The first
-    user entry of each session counts whatever it says (the session start).
+    user entry of each session counts whatever it says (the session start),
+    except in a worker, where it never counts.
     The reply is the newest assistant entry after that message, before a
     prompt that starts someone else's turn (a cron, another session).
     A gap is minutes from the session's last entry to the user's answer.
     """
     last = reply = None
     gaps = []
+    worker = is_worker(root)
     logs = sorted((root / "sessions").glob("*.jsonl")) + _live_transcripts(root)
     for log in logs:
         try:
@@ -5528,6 +5548,8 @@ def scan(root=ROOT):
             first = opening and not entry.get("isMeta")
             if first:
                 opening = False
+                if worker:
+                    continue
             else:
                 text = _blocks_text((entry.get("message") or {}).get("content")).strip()
                 if text.startswith(_TURN_STARTS) and not _own_text(text):
