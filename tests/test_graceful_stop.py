@@ -21,6 +21,17 @@ class GracefulStopTests(unittest.TestCase):
         self.assertIn("A graceful stop ends this window only", body)
         self.assertIn("not a standing order", body)
 
+    def test_a_stopped_session_saves_late_messages_and_starts_nothing(self):
+        # Emma, 2026-12-26: messages kept reaching a stopped session.
+        steps = SKILLS["session-procedures"]
+        for text in ("A message reaches a stopped session", "word for word",
+                     "Commit only `queue.md`", "Reply to the sender once",
+                     "don't start the loop again"):
+            self.assertIn(text, steps)
+        self.assertIn("message never restarts its loop", SKILLS["autonomous-loop"])
+        self.assertIn("A stopped session that gets another session's message",
+                      templates.v2_rules_md())
+
 
 if __name__ == "__main__":
     unittest.main()

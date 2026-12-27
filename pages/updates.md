@@ -25,6 +25,20 @@ self-exempting for replication-style bounded work.
 
 ---
 
+## v2.0.39 (2026-12-26) — what a stopped session does with a late message
+
+A session that has stopped gracefully keeps its name, so other sessions' messages
+can still reach it after a new session of the same project has opened.
+
+- **It saves the message** at the end of `queue.md`, word for word, and commits
+  only that file.
+- **It tells the sender once** that it has stopped, and names the new session if
+  one is open.
+- **It starts nothing:** not the work in the message, and not its loop. The rule
+  "start the loop after answering any message" no longer covers a stopped session.
+- When the user writes in the stopped window, it answers them as usual.
+- Changed: `session-procedures`, `autonomous-loop`, RULES.md. Run `cleanvibe refresh`.
+
 ## v2.0.38 (2026-12-24) — task agents are now workers; opening one is not the user being there
 
 From Emma, 2026-12-23: opening a worker's session "is putting them to work", so

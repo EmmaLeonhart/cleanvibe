@@ -3048,3 +3048,13 @@ workers "should check if I'm in chat, but they should have a slightly different
 algorithm for it". The `task` role is renamed `worker` (`task` is still read, and
 `refresh` renames it). In a worker, `presence.py` skips the opening message; one
 she writes later counts as before. Other roles are unchanged.
+
+## 2026-12-26 — v2.0.39: a message that reaches a stopped session
+
+On 2026-12-26 a disconnected-wikidata-people session stopped at 15:47 and kept
+getting other sessions' messages, because it still held the project's name. A new
+session opened at 16:48 beside it. Emma: "the sessions are supposed to message each
+other, but like they don't necessarily message the right session". She approved the
+fix in chat. A stopped session now saves such a message to `queue.md` word for word,
+tells the sender it has stopped, and starts nothing. Closing the old window before
+a replacement opens is the PC manager's part, sent to it the same day.

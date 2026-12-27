@@ -197,6 +197,9 @@ These are how the work is done, not reasons to stop the loop.
   message from the user or another session or on its own, first checks with
   `CronList` that the loop cron is there and starts it if not; the same after
   answering any message. The loop is also what keeps the transcript saved.
+  A session that has stopped gracefully is the exception: another session's
+  message never restarts its loop. It saves the message to `queue.md` word for
+  word and tells the sender it has stopped (`session-procedures`).
 - If something goes wrong, say so plainly in your next message and carry on
   with whatever is still safe to do.
 - In a cleanvibe project `.claude/ROLE` decides: a servant never runs the
@@ -609,6 +612,23 @@ command); `handoff.md` carries the state instead.
 A graceful stop never means "no more work today" or "wait for the user to
 say resume": the next session picks the work up as usual.
 Never write it into `INTENT.md`, the queue or any other note as a rule.
+
+### A message reaches a stopped session
+A stopped session keeps its name, so other sessions can still write to it,
+even when a new session of the same project is already open. When another
+session's message brings work or the user's words:
+1. Save it at the end of `queue.md`, word for word, with who sent it and
+   when (from `date`). Read the file again just before you edit it: a new
+   session may be working in the same folder. If the message is already
+   there, don't add it twice.
+2. Commit only `queue.md`, and push.
+3. Reply to the sender once: this session has stopped, the message is saved
+   in `queue.md`, and later messages go to the new session. Give its name
+   and `[ref]` if `ListAgents` shows one; if not, say none is open yet.
+4. Do nothing else: don't start the work, and don't start the loop again.
+An acknowledgement ("thanks", "armed", "received") is neither saved nor
+answered. This is for messages from other sessions: when the user writes in
+the stopped window, answer them and follow their lead.
 """
 
 

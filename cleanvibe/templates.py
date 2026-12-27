@@ -3561,6 +3561,9 @@ attention: never guess their details, accounts or judgement.
   your crons, finish the task, `handoff.md`, `stop finished:`) are in the
   `session-procedures` skill. Never write it into `INTENT.md`, the queue or
   any other note as a rule.
+- **A stopped session that gets another session's message** saves it to
+  `queue.md` word for word, tells the sender it has stopped, and starts
+  nothing (`session-procedures`).
 - **Read `handoff.md` when earlier work comes up**, and at session start.
 - **Notes keep only firm things**: decisions, how things work, where things
   are. Items that get used up (tasks, what waits on the user, applications
